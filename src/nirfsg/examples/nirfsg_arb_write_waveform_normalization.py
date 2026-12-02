@@ -1,25 +1,4 @@
-'''Normalizes waveform data to full scale as it is written, with the write waveform normalization attribute.
-
-Background:
-    With the PEAK power level type, power_level is the power of a full-scale sample (magnitude
-    1.0). A waveform whose largest sample is smaller than 1.0, for example a waveform file that
-    was saved with some headroom, is therefore generated below power_level, and its
-    signal-to-noise ratio is lower than it could be.
-
-    write_waveform_normalization = ENABLE makes the driver scale the data of the following
-    write_arb_waveform() calls so that its maximum is 1.0 and its minimum is -1.0. The
-    waveform then uses the full range of the DAC, and its peak power equals power_level,
-    without scaling the data in your program. The default is DISABLE.
-
-    This example writes the same tone, with a peak magnitude of 0.25 (-12 dBFS), once without
-    and once with normalization, and generates both. On a spectrum analyzer, the normalized
-    tone is about 12 dB stronger.
-
-Steps:
-    1. Configure the RF settings, ARB mode, PEAK power, I/Q rate, and signal bandwidth.
-    2. Write the tone with normalization disabled, then again with normalization enabled.
-    3. Select and generate each waveform.
-'''
+'''Compares the output of a low-amplitude tone written with and without normalization.'''
 
 import argparse
 import nirfsg
@@ -41,7 +20,6 @@ def example(resource_name, options, frequency, power_level, iq_rate, tone_offset
         cycles = round(tone_offset * number_of_samples / actual_iq_rate)
         tone = (peak_magnitude * np.exp(2j * np.pi * cycles * np.arange(number_of_samples) / number_of_samples)).astype(np.complex64)
 
-        # The normalization setting applies to the data written after it is set.
         session.write_waveform_normalization = nirfsg.WriteWaveformNormalization.DISABLE
         session.write_arb_waveform('asWritten', tone, False)
         session.write_waveform_normalization = nirfsg.WriteWaveformNormalization.ENABLE

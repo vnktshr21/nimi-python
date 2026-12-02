@@ -1,29 +1,4 @@
-'''Lets NI-RFSG detect the burst start and stop locations when a waveform is written.
-
-Background:
-    Bursted waveforms need burst start and stop locations, for example for RF blanking. Instead
-    of computing and setting them yourself, you can let the driver detect them while
-    write_arb_waveform() writes the data. The detection settings apply to the next writes:
-      write_waveform_burst_detection
-          ENABLE turns burst detection on (default: DISABLE).
-      write_waveform_burst_detection_mode
-          AUTO   - the driver analyzes the waveform to find the bursts.
-          MANUAL - a burst starts where the signal rises above, and stops where it falls below,
-                   write_waveform_burst_detection_power_threshold, in dB relative to the peak
-                   power of the waveform.
-    After the write, get_waveform_burst_start_locations() and get_waveform_burst_stop_locations()
-    return the detected locations through the waveforms[] repeated capability.
-
-    When you load a waveform with read_and_download_waveform_from_file_tdms() and RF blanking is
-    enabled for it, burst detection must be disabled.
-
-Steps:
-    1. Configure the RF settings, ARB mode, PEAK power, I/Q rate, and signal bandwidth.
-    2. Build a waveform with several tone bursts of different lengths.
-    3. Enable burst detection in the requested mode, write the waveform, and print the
-       detected burst locations next to the true ones.
-    4. Generate the waveform.
-'''
+'''Reports the detected start and stop positions of bursts in a test waveform.'''
 
 import argparse
 import nirfsg

@@ -1,36 +1,4 @@
-'''Writes the same waveform in every data format that write_arb_waveform() accepts.
-
-Background:
-    write_arb_waveform(waveform_name, waveform_data_array, more_data_pending) chooses the driver
-    call from the numpy dtype of waveform_data_array. Three formats are supported:
-
-      numpy.complex128  Complex double-precision samples (16 bytes per I/Q sample).
-                        Each sample is I + jQ, with |I + jQ| <= 1.0.
-      numpy.complex64   Complex single-precision samples (8 bytes per I/Q sample). Same
-                        scaling as complex128 with half the host memory. Use it for long
-                        waveforms when double precision is not needed.
-      numpy.int16       Interleaved 16-bit integers (4 bytes per I/Q sample):
-                        [I0, Q0, I1, Q1, ...], so the array has 2 * N elements for N samples.
-                        Full scale is +/-32767. This is the usual format of waveforms
-                        stored in binary files.
-
-    Any other dtype, or data that is not a numpy array (such as a Python list), raises
-    TypeError.
-
-    int16 data requires power_level_type to be PEAK, so this example uses PEAK for every format:
-    power_level is the power of a full-scale sample (magnitude 1.0 for complex data, 32767 for
-    int16).
-
-    This example writes the same tone at a frequency offset from the carrier once in each
-    requested format, as separate named waveforms. It then generates each one in turn. Because
-    the data and the power level are the same, the RF output is the same for every format.
-
-Steps:
-    1. Configure the RF settings, ARB mode, PEAK power level type, I/Q rate, and signal bandwidth.
-    2. Build the tone as complex samples and convert it to each requested format.
-    3. Write each version under its own name.
-    4. Select and generate each waveform for the requested time.
-'''
+'''Generates the same tone from each requested sample format for comparison.'''
 
 import argparse
 import nirfsg
@@ -58,7 +26,6 @@ def example(resource_name, options, frequency, power_level, iq_rate, tone_offset
     with nirfsg.Session(resource_name=resource_name, id_query=False, reset_device=False, options=options) as session:
         session.configure_rf(frequency, power_level)
         session.generation_mode = nirfsg.GenerationMode.ARB_WAVEFORM
-        # Required for int16 data.
         session.power_level_type = nirfsg.PowerLevelType.PEAK
         session.iq_rate = iq_rate
         actual_iq_rate = session.iq_rate
@@ -72,7 +39,6 @@ def example(resource_name, options, frequency, power_level, iq_rate, tone_offset
         for data_type in data_types:
             data = _convert(tone, data_type)
             name = f'tone{data_type.capitalize()}'
-            # The dtype of the array selects the format. For int16, len(data) is 2 * number_of_samples.
             session.write_arb_waveform(name, data, False)
             waveform_names.append(name)
             print(f'Wrote "{name}": dtype {data.dtype}, {len(data)} array elements, {data.nbytes} bytes')

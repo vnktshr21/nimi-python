@@ -1,27 +1,4 @@
-'''Generates parts of a stored waveform with the script instruction "generate <waveform> subset(<start>, <length>)".
-
-Based on the "generate" topic of the NI-RFSG user manual.
-
-Background:
-    The generate instruction plays a stored waveform. With subset(start, length), it plays only
-    length samples of the waveform, starting at sample start:
-
-        generate myWfm subset(40, 12)
-
-    One stored waveform can then hold several segments that the script plays in any order,
-    which saves device memory and the number of waveforms. Markers placed on a subset are
-    relative to the start of the subset. The start position and the length must be multiples
-    of 4 samples.
-
-    This example stores one waveform whose first half is a tone above the carrier and whose
-    second half is a tone below it. The script plays the first half three times, then the
-    second half once, and repeats; marker0 marks each start of the second half.
-
-Steps:
-    1. Configure the RF settings, SCRIPT mode, I/Q rate, and signal bandwidth.
-    2. Write the two-segment waveform and the script.
-    3. Generate the script.
-'''
+'''Builds a scripted signal from segments of one stored waveform.'''
 
 import argparse
 import nirfsg
@@ -66,7 +43,7 @@ end script'''
 
 
 def _main(argsv):
-    parser = argparse.ArgumentParser(description='Generates parts of a stored waveform with the NI-RFSG script instruction "generate ... subset".', formatter_class=argparse.ArgumentDefaultsHelpFormatter)
+    parser = argparse.ArgumentParser(description='Builds a scripted signal from segments of one stored waveform.', formatter_class=argparse.ArgumentDefaultsHelpFormatter)
     parser.add_argument('-n', '--resource-name', default='PXI1Slot2', help='Resource name of the NI RF signal generator.')
     parser.add_argument('-f', '--frequency', default=1e9, type=float, help='Carrier frequency in Hz.')
     parser.add_argument('-p', '--power-level', default=-10.0, type=float, help='Average power level in dBm.')

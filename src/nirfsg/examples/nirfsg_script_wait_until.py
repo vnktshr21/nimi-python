@@ -1,32 +1,4 @@
-'''Pauses a script until a Script Trigger arrives, with the script instruction "wait until scriptTrigger<N>".
-
-Based on the "wait" topic of the NI-RFSG user manual.
-
-Background:
-    "wait until scriptTrigger0" pauses the script until Script Trigger 0 is received, then
-    continues with the next instruction. While waiting, the device holds the last generated
-    sample at the output, so end the preceding waveform with a zero sample to keep the output
-    silent. If the trigger was already received before the wait, the script continues after the
-    smallest possible delay; use the "clear" instruction to ignore such early triggers (refer to
-    nirfsg_script_clear.py). On vector signal transceivers, markers are not allowed in a
-    "wait until" instruction.
-
-    This example steps through a sequence on demand:
-
-        generate toneUp
-        wait until scriptTrigger0
-        generate toneDown
-        wait until scriptTrigger0
-        generate toneUp
-
-    The program sends a software Script Trigger at each step, for example after a measurement
-    of the device under test has finished.
-
-Steps:
-    1. Configure the RF settings, SCRIPT mode, PEAK power, I/Q rate, and signal bandwidth.
-    2. Configure scriptTrigger0 as a software trigger, and write the waveforms and the script.
-    3. Initiate, send a Script Trigger for each step, and wait for the script to complete.
-'''
+'''Steps through a scripted tone sequence as each Script Trigger arrives.'''
 
 import argparse
 import nirfsg

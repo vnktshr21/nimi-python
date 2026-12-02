@@ -1,25 +1,4 @@
-'''Places Marker Events at sample positions of an arbitrary waveform, in ARB generation mode.
-
-Python counterpart of the NI-RFSG .NET "ArbitraryWaveforms/ConfigureMarkerAtSample0" example.
-
-Background:
-    In SCRIPT mode, markers are placed in the script ("generate wfm marker0(0)"). In ARB mode
-    there is no script, so marker positions are stored with the waveform itself, through the
-    waveforms[] and markers[] repeated capabilities:
-        session.waveforms[name].markers[N].set_waveform_marker_event_locations(locations)
-    Marker Event N then fires at those sample offsets every time the waveform plays. A marker
-    at sample 0 marks the start of every repetition, which is useful to trigger an analyzer or
-    an oscilloscope on the waveform period. get_waveform_marker_event_locations() reads the
-    positions back.
-
-    Set the marker locations after the waveform has been written. Route the Marker Event to a
-    terminal with session.markers[N].exported_marker_event_output_terminal.
-
-Steps:
-    1. Configure the RF settings, ARB mode, I/Q rate, and signal bandwidth, and write a tone.
-    2. Set the marker0 locations on the waveform and read them back.
-    3. Export marker0 to the requested terminal and generate the waveform.
-'''
+'''Places Marker Events at sample positions of an arbitrary waveform, in ARB generation mode.'''
 
 import argparse
 import nirfsg
@@ -42,7 +21,6 @@ def example(resource_name, options, frequency, power_level, iq_rate, number_of_s
         waveform = np.exp(2j * np.pi * cycles * np.arange(number_of_samples) / number_of_samples).astype(np.complex64)
         session.write_arb_waveform(waveform_name, waveform, False)
 
-        # The marker locations belong to the waveform, so they are set after it is written.
         marker = session.waveforms[waveform_name].markers[0]
         marker.set_waveform_marker_event_locations(marker_locations)
         print(f'marker0 locations: {marker.get_waveform_marker_event_locations()}')

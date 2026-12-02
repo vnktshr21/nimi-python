@@ -1,48 +1,4 @@
-'''Generates analog (AM, FM, PM) and digital (BPSK, QPSK, 16-QAM) modulation by computing I/Q samples.
-
-Based on the "RF Fundamentals" topics of the NI-RFSG user manual (Carrier Wave, Message Signal,
-Modulation, and I/Q Modulation). Also the Python counterpart of the NI-RFSG .NET
-"565xModulation/Analog" and "565xModulation/Digital" examples: vector signal generators
-such as the PXIe-5840/5841/5842 produce these modulations from arbitrary I/Q waveforms
-instead of from dedicated modulation hardware.
-
-Background:
-    A carrier wave cos(2*pi*fc*t) carries information when its amplitude or phase is varied
-    by a message signal. An I/Q modulator varies both at once:
-
-        s(t) = I(t) * cos(2*pi*fc*t) - Q(t) * sin(2*pi*fc*t)
-             = R(t) * cos(2*pi*fc*t + phi(t)),   with I + jQ = R * exp(j*phi)
-
-    The rectangular form (I, Q) and the polar form (R, phi) describe the same signal. NI-RFSG
-    generates the carrier at the frequency property, so the program only provides the complex
-    baseband samples I + jQ:
-      AM    - R(t) = 1 + m*x(t), phi(t) = 0. Only the amplitude changes (I varies, Q = 0).
-              m is the modulation index (0 to 1).
-      FM    - R(t) = 1, phi(t) = 2*pi*deviation*integral(x). The instantaneous frequency
-              follows the message. Occupied bandwidth (Carson's rule): 2*(deviation + fm).
-      PM    - R(t) = 1, phi(t) = deviation_rad*x(t). The phase follows the message.
-      BPSK, QPSK, 16-QAM
-            - Digital symbols are points in the I/Q plane. BPSK uses 2 phases, QPSK 4 phases,
-              and 16-QAM 16 combinations of amplitude and phase. Each symbol carries
-              1, 2, or 4 bits. The symbols are shaped with a root-raised-cosine (RRC) filter,
-              which limits the occupied bandwidth to symbol_rate * (1 + rolloff).
-    Angle-modulated signals (FM, PM, PSK before filtering) have a constant envelope, which
-    gives a low peak-to-average power ratio (PAPR). AM and QAM vary the envelope and have a
-    higher PAPR.
-
-    Sample rate: NI-RFSG filters the waveform with an FIR filter that is flat up to
-    0.4 * iq_rate, so the occupied bandwidth must be at most 0.8 * iq_rate. Higher I/Q rates
-    represent the signal more accurately but use more memory per second of signal.
-
-    The waveform holds a whole number of message periods (analog) or a whole number of symbols
-    with circular filtering (digital), so it repeats without discontinuities. With the AVERAGE
-    power level type, power_level is the average power of the modulated signal.
-
-Steps:
-    1. Compute the baseband I/Q waveform for the selected modulation with numpy.
-    2. Configure the RF settings, ARB mode, the I/Q rate, and the occupied signal bandwidth.
-    3. Write the waveform and generate it.
-'''
+'''Generates analog (AM, FM, PM) and digital (BPSK, QPSK, 16-QAM) modulation by computing I/Q samples.'''
 
 import argparse
 import nirfsg
@@ -131,8 +87,6 @@ def example(resource_name, options, frequency, power_level, iq_rate, modulation,
         else:
             iq, bandwidth, description = _digital_waveform(modulation, actual_iq_rate, symbol_rate, rolloff, number_of_symbols=1024)
 
-        # Content beyond 0.4 * iq_rate on either side of the carrier is attenuated by the
-        # interpolation filter (and aliases if it exceeds 0.5 * iq_rate).
         if bandwidth > 0.8 * actual_iq_rate:
             raise ValueError(f'The occupied bandwidth ({bandwidth / 1e6:.3f} MHz) exceeds 0.8 * I/Q rate ({0.8 * actual_iq_rate / 1e6:.3f} MHz). Increase the I/Q rate.')
         session.signal_bandwidth = bandwidth

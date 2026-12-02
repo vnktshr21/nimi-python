@@ -1,36 +1,4 @@
-'''Generates a frequency-hopping signal from a script, with per-hop power, hop markers, and trigger control.
-
-This advanced example builds a frequency-hopping signal without retuning the LO. Each hop
-channel is a short tone waveform at a different frequency offset inside the I/Q bandwidth, and
-a script plays the hops in a pseudo-random order. Because the hops are switched digitally, the
-hop time is set by the waveform length, not by LO settling. The example combines:
-
-  Arb - waveform attributes (session.waveforms[name]):
-      waveform_runtime_scaling   a different level for each hop channel, for example to
-                                 emulate a frequency-dependent path loss (a power tilt)
-  Arb - script mode:
-      The hop pattern is written as a script. "repeat until scriptTrigger1" keeps hopping
-      until a stop request arrives. The trigger is checked once per pass through the
-      pattern, so the pattern always completes before the generation stops. The script then
-      ends, the generation completes, and the Done Event is asserted.
-  Triggers:
-      Start Trigger   - starts hopping (software or digital edge).
-      scriptTrigger1  - stops hopping (software or digital edge).
-  Events:
-      marker0 at sample 0 of every hop gives a hop clock that a receiver can follow.
-      The Done Event signals the end of the hopping. Both can be exported to terminals.
-  RF:
-      signal_bandwidth covers the whole hop band. phase_continuity_enabled is DISABLE, because
-      each hop starts a new tone.
-
-Steps:
-    1. Configure the RF settings, SCRIPT mode, PEAK power, I/Q rate, and phase continuity.
-    2. Write one tone waveform per hop channel and set its runtime scaling.
-    3. Generate a pseudo-random hop pattern and write it as a script.
-    4. Configure the Start Trigger, the stop trigger (scriptTrigger1), and the exports.
-    5. Initiate and start hopping, request a stop after the hopping time, and wait for the
-       Done state.
-'''
+'''Generates a frequency-hopping signal from a script, with per-hop power, hop markers, and trigger control.'''
 
 import argparse
 import nirfsg
@@ -56,14 +24,12 @@ def example(resource_name, options, frequency, power_level, iq_rate, number_of_c
             raise ValueError(f'The hop band ({hop_band / 1e6} MHz) must fit within 80% of the I/Q rate ({actual_iq_rate / 1e6} MS/s).')
         session.signal_bandwidth = hop_band
 
-        # One waveform per hop channel, with a length that is a multiple of the waveform quantum.
+        # Use the same waveform length for every hop channel.
         _, waveform_quantum, min_waveform_size, _ = session.query_arb_waveform_capabilities()
         hop_samples = max(int(round(actual_iq_rate * hop_duration / waveform_quantum)) * waveform_quantum, min_waveform_size, waveform_quantum)
         t = np.arange(hop_samples) / actual_iq_rate
 
-        # Channel offsets centered on the carrier, and a linear power tilt across the band. The
-        # scaling only attenuates (0 dB down to -|power_tilt_db|), so that with PEAK power no hop
-        # exceeds power_level.
+        # Center the channels on the carrier and tilt the power without boosting any hop.
         offsets = (np.arange(number_of_channels) - (number_of_channels - 1) / 2) * channel_spacing
         tilts = np.linspace(0.0, -abs(power_tilt_db), number_of_channels)
         for channel, (offset, tilt) in enumerate(zip(offsets, tilts)):

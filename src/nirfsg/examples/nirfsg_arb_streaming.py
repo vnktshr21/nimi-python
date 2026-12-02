@@ -1,46 +1,4 @@
-'''Streams a continuously computed waveform that is longer than the device memory.
-
-Based on the "Streaming", "Streaming Waveform Data in NI-RFSG", and "Improving NI-RFSG Streaming
-Performance" topics of the NI-RFSG user manual. Python counterpart of the NI-RFSG .NET
-"ArbitraryWaveforms/ArbitraryWaveformStreaming" example.
-
-Background:
-    Streaming generates waveforms that are too large for onboard memory, or that are computed
-    while the device is generating. Part of the onboard memory is used as a circular buffer
-    (the streaming waveform), which the program keeps refilling while the device plays it:
-      1. Set power_level_type to PEAK. Streaming is not possible with AVERAGE power, because
-         the driver cannot know the average power of data that has not been written yet.
-      2. Set streaming_waveform_name and streaming_enabled. The driver then tracks which part
-         of the buffer has been generated, so fresh data never overwrites samples that are
-         still waiting to be generated.
-      3. Reserve the buffer with allocate_arb_waveform(). Write in blocks of a fixed size that
-         divides the buffer size evenly, so that no write has to wrap around the end of the
-         buffer.
-      4. Fill the buffer with the first data, then call initiate().
-      5. While generating, read streaming_space_available_in_waveform and write the next block
-         when there is room for it. If a block is larger than the free space, write_arb_waveform()
-         waits up to streaming_write_timeout for the space to become available.
-    If the program does not keep up, the device runs out of fresh data (an underflow) and
-    NI-RFSG reports an error. To sustain high rates:
-      - Use interleaved int16 data. It needs 4 bytes per sample, compared with 8 for complex64.
-      - Use large blocks, so there are fewer, longer transfers.
-      - Prepare the data ahead of time, or in a separate thread, not in the write loop.
-    The required data rate is iq_rate * 4 bytes/s with int16 data, for example 400 MB/s at
-    100 MS/s.
-
-    This example streams a sawtooth frequency sweep across the signal bandwidth. Its phase is
-    carried from block to block, so the signal is continuous and never repeats within a sweep
-    period, no matter how the sweep lines up with the buffer. The stream runs for the
-    requested time, then the generation is aborted. Data that is still in the buffer at that
-    point is not generated.
-
-Steps:
-    1. Configure the RF settings, ARB mode, PEAK power, I/Q rate, and signal bandwidth.
-    2. Enable streaming, set the write timeout, and allocate the streaming buffer.
-    3. Fill the buffer, then start the generation.
-    4. Write each new block when there is space for it, and check the generation status.
-    5. Stop after the requested time and report the sustained data rate.
-'''
+'''Streams a continuously computed, phase-continuous frequency sweep and reports the sustained transfer rate.'''
 
 import argparse
 import datetime
@@ -77,7 +35,6 @@ class _SweepSource(object):
 
 def _wait_for_space(session, number_of_samples, timeout):
     # Wait until the device has generated enough of the buffer to make room for the next block.
-    # The status check reports an underflow or any other generation error while waiting.
     deadline = time.monotonic() + timeout
     while session.streaming_space_available_in_waveform < number_of_samples:
         session.check_generation_status()

@@ -1,29 +1,4 @@
-'''Starts the generation on a rising or falling edge of a hardware signal (digital edge Start Trigger).
-
-Python counterpart of the NI-RFSG .NET "Triggers/StartTrigger-HardwareSource" example. Based on
-the "Start Trigger Details" and "Digital Edge" topics of the NI-RFSG user manual.
-
-Background:
-    configure_digital_edge_start_trigger(source, edge) arms the device to start generating on an
-    edge of a digital signal, for example from another instrument:
-      source - a terminal such as 'PFI0' or a PXI trigger line such as 'PXI_Trig0'. Another
-               device's exported signal can also be given by its fully qualified name, for
-               example '/PXI1Slot3/ao/0/StartTrigger'.
-      edge   - StartTriggerDigitalEdgeEdge.RISING or FALLING.
-    The configuration can be read back with start_trigger_type,
-    digital_edge_start_trigger_source, and digital_edge_start_trigger_edge.
-
-    A software Start Trigger also starts a generation that is configured for a digital edge, and
-    Start Triggers after the start are ignored. This example uses that as a timeout: if no edge
-    arrives within the timeout, it sends a software trigger so that the device does not wait
-    forever.
-
-Steps:
-    1. Configure the RF settings and ARB mode, and write a tone.
-    2. Configure the digital edge Start Trigger and read the settings back.
-    3. Initiate (arm). After the timeout, send a software Start Trigger in case no edge arrived.
-    4. Monitor the generation, then restore the default Start Trigger with disable_start_trigger().
-'''
+'''Starts the generation on a rising or falling edge of a hardware signal (digital edge Start Trigger).'''
 
 import argparse
 import nirfsg
@@ -49,7 +24,7 @@ def example(resource_name, options, frequency, power_level, iq_rate, tone_offset
         with session.initiate():
             print(f'Armed. Waiting up to {edge_timeout} s for a {trigger_edge.lower()} edge on {trigger_source}...')
             time.sleep(edge_timeout)
-            # Starts the generation if the edge never arrived; ignored if it has already started.
+            # Send a fallback trigger after the wait.
             session.send_software_edge_trigger(nirfsg.SoftwareTriggerType.START, nirfsg.TriggerIdentifier.NONE)
             print('Timeout reached; software Start Trigger sent. The generation is running either way.')
             end_time = time.monotonic() + generation_time

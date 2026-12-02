@@ -1,31 +1,4 @@
-'''Writes a large arbitrary waveform to device memory in blocks.
-
-Python counterpart of the NI-RFSG .NET "ArbitraryWaveforms/LargeArbitraryWaveformGeneration" and
-"ArbitraryWaveforms/WaveformFromBinaryFile" examples.
-
-Background:
-    Long waveforms, such as a wideband chirp or a waveform read from a large file, can use
-    more host memory than you want to hold at once. Instead you can:
-      1. Reserve the full waveform in device memory with allocate_arb_waveform().
-      2. Write it in consecutive blocks with write_arb_waveform(). Each write continues
-         where the previous one stopped. Set more_data_pending to True for every block
-         except the last.
-    Only one block is held in host memory at a time. The waveform must be complete before the
-    generation starts; to keep writing while generating, use streaming instead.
-
-    To write a waveform in more than one block, set power_level_type to PEAK. With AVERAGE
-    power, the driver needs the whole waveform to compute its average power before it can
-    scale the data. With PEAK, a sample magnitude of 1.0 corresponds to power_level.
-
-    This example computes a linear frequency chirp block by block and writes each block as it
-    is computed.
-
-Steps:
-    1. Configure ARB mode, PEAK power, the I/Q rate, and the signal bandwidth.
-    2. Check the waveform size against the device capabilities and allocate the waveform.
-    3. Compute and write the chirp one block at a time.
-    4. Start the generation and monitor it for the requested time.
-'''
+'''Builds and generates a long chirp while holding only one block of samples in host memory at a time.'''
 
 import argparse
 import nirfsg
@@ -49,7 +22,6 @@ def example(resource_name, options, frequency, power_level, iq_rate, chirp_bandw
     with nirfsg.Session(resource_name=resource_name, id_query=False, reset_device=False, options=options) as session:
         session.configure_rf(frequency, power_level)
         session.generation_mode = nirfsg.GenerationMode.ARB_WAVEFORM
-        # Required to write the waveform in several blocks.
         session.power_level_type = nirfsg.PowerLevelType.PEAK
         session.iq_rate = iq_rate
         actual_iq_rate = session.iq_rate

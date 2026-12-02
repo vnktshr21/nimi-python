@@ -1,42 +1,10 @@
-'''Opens simulated NI-RFSG devices, and shows how to write the option string and the DriverSetup options.
-
-Based on the "Simulating a Device Using NI-RFSG" and "NI-RFSG Driver Setup Options" topics of the
-NI-RFSG user manual.
-
-Background:
-    A simulated device lets you develop and test a program without hardware. You enable it
-    in the options of nirfsg.Session, which accepts either form:
-      - a string:      'Simulate=1, DriverSetup=Model:5841'
-      - a dictionary:  {'simulate': True, 'driver_setup': {'Model': '5841'}}
-    The dictionary is converted to the string form; DriverSetup entries become "Tag:Value"
-    pairs separated by semicolons. The resource name of a simulated device can be any name.
-
-    Common DriverSetup tags:
-      Model     - the simulated model, for example 5840, 5841, 5842, 5830, 5831, 5654, or 5673E.
-      BoardType - PXI or PXIe. Needed only for PXI/PXIe-5650/5651/5652, for example
-                  'Model:5650; BoardType:PXIe'.
-      LO        - an associated LO module. The PXIe-5842 is simulated with 'Model:5842; LO:5655'.
-      AWG       - an associated AWG module, for example 'Model:5611; AWG:5450; LO:5652E'.
-      Bitfile   - an NI-RFSG instrument driver FPGA extensions bitfile.
-    On real hardware, the AWG, LO, and AE tags override the module associations configured in
-    Measurement & Automation Explorer (MAX).
-
-    A simulated device accepts the same calls as real hardware, and returns plausible but
-    not measured values. Some behaviors differ; for example, a simulated device can report a
-    finite generation as done immediately.
-
-Steps:
-    For each requested model:
-    1. Build the options in the requested form and open a simulated session.
-    2. Print the identity and the capabilities reported by the simulated device.
-    3. Generate a CW tone at the device's default frequency and check the status.
-'''
+'''Compares instrument information and generates a tone on several simulated NI-RFSG models.'''
 
 import argparse
 import nirfsg
 import sys
 
-# Extra DriverSetup tags that some models need when they are simulated.
+# Model-specific options for the simulated sessions in this example.
 EXTRA_DRIVER_SETUP = {
     '5842': {'LO': '5655'},
 }
@@ -60,7 +28,7 @@ def example(models, option_format, power_level):
             print(f'  available ports  : {session.available_ports}')
             print(f'  waveforms        : up to {max_number_waveforms}, {min_waveform_size} to {max_waveform_size} samples, quantum {waveform_quantum}')
 
-            # Generate at the default frequency of the model, which is always within its range.
+            # Use each model's default frequency for the tone.
             default_frequency = session.frequency
             session.generation_mode = nirfsg.GenerationMode.CW
             session.configure_rf(default_frequency, power_level)

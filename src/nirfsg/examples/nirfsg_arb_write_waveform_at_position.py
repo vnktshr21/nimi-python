@@ -1,30 +1,4 @@
-'''Overwrites part of a waveform in device memory by moving the write position.
-
-Background:
-    write_arb_waveform() writes at the waveform's current write position, which normally
-    advances past the data just written. set_arb_waveform_next_write_position() moves that
-    position before the next write, so you can update part of a waveform that is already in
-    memory without writing all of it again. The position is given by:
-      RelativeTo.START_OF_WAVEFORM  - offset, in samples, from the first sample.
-      RelativeTo.CURRENT_POSITION   - offset from the end of the previous write.
-    This saves time when only a small region of a long waveform changes, for example a
-    payload or a gap inside a frame.
-
-    Rules:
-      - Set power_level_type to PEAK, which is required to write the same waveform in more
-        than one call.
-      - Do not rewrite a waveform while it is generating; the output may be undefined.
-
-    This example writes a continuous tone, then cuts evenly spaced gaps into it: the first gap
-    is placed relative to the start of the waveform, and every following gap relative to the
-    end of the previous one.
-
-Steps:
-    1. Configure ARB mode, PEAK power, the I/Q rate, and the signal bandwidth.
-    2. Allocate and write the full tone.
-    3. Overwrite regions with zeros using START_OF_WAVEFORM, then CURRENT_POSITION.
-    4. Generate the modified waveform.
-'''
+'''Creates evenly spaced gaps in a stored tone by overwriting only the samples in each gap.'''
 
 import argparse
 import nirfsg

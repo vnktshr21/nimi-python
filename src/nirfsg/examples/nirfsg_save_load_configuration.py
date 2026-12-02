@@ -1,27 +1,4 @@
-'''Saves the session configuration to a file and restores it later.
-
-Background:
-    save_configurations_to_file() writes the current configuration of the session (RF
-    settings, ARB settings, waveforms, scripts, and so on) to a file. load_configurations_from_file()
-    restores it later, for example to switch quickly between test setups or to share a
-    setup between test stations. Two properties control the load:
-      load_configurations_from_file_load_options  - what to skip when loading from the file:
-          NONE      load everything
-          WAVEFORMS do not load the waveforms stored in the file
-          SCRIPTS   do not load the scripts stored in the file
-      load_configurations_from_file_reset_options - what to keep (not reset) in the session
-                                                    before loading:
-          NONE               reset everything
-          WAVEFORMS          keep the waveforms that are already in the session
-          SCRIPTS            keep the scripts that are already in the session
-          DEEMBEDDING_TABLES keep the de-embedding tables that are already in the session
-
-Steps:
-    1. Configure an ARB generation and write a waveform, then save the configuration.
-    2. Change the settings and write a second waveform.
-    3. Load the saved configuration and show which settings and waveforms are present.
-    4. Generate with the restored configuration.
-'''
+'''Saves the session configuration to a file and restores it later.'''
 
 import argparse
 import nirfsg

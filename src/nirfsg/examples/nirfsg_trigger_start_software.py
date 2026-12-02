@@ -1,24 +1,4 @@
-'''Starts the generation from the program with a software Start Trigger.
-
-Python counterpart of the NI-RFSG .NET "Triggers/StartTrigger-SoftwareSource" example. Based on
-the "Start Trigger Details" and "Software Edge" topics of the NI-RFSG user manual.
-
-Background:
-    By default (Start Trigger type NONE) the device starts generating as soon as initiate() is
-    called. With a Start Trigger configured, initiate() only arms the device, and the
-    generation starts when the trigger arrives. This lets the program align the start of the
-    signal with another step, for example right after an analyzer has been armed.
-
-    configure_software_start_trigger() sets the Start Trigger type to SOFTWARE, and
-    send_software_edge_trigger(SoftwareTriggerType.START, TriggerIdentifier.NONE) sends the
-    trigger. Start Triggers that arrive after the generation has started are ignored.
-    disable_start_trigger() returns to the default (NONE).
-
-Steps:
-    1. Configure the RF settings and ARB mode, and write a tone.
-    2. Configure a software Start Trigger.
-    3. Initiate (arm), wait, then send the software Start Trigger and monitor the generation.
-'''
+'''Starts the generation from the program with a software Start Trigger.'''
 
 import argparse
 import nirfsg
@@ -44,7 +24,6 @@ def example(resource_name, options, frequency, power_level, iq_rate, tone_offset
         with session.initiate():
             print(f'Armed. Sending the software Start Trigger in {trigger_delay} s...')
             time.sleep(trigger_delay)
-            # For the Start Trigger, the trigger identifier must be NONE.
             session.send_software_edge_trigger(nirfsg.SoftwareTriggerType.START, nirfsg.TriggerIdentifier.NONE)
             print('Start Trigger sent; the generation has started.')
             end_time = time.monotonic() + generation_time

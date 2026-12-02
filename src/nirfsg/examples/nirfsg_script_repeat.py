@@ -1,29 +1,4 @@
-'''Repeats parts of a script a fixed number of times, or forever, with the script instructions "repeat <N>" and "repeat forever".
-
-Python counterpart of the NI-RFSG .NET "Scripts/FiniteGeneration" example. Based on the
-"repeat/end repeat" topic of the NI-RFSG user manual.
-
-Background:
-    repeat/end repeat loops over the enclosed instructions:
-      repeat <N> ... end repeat       runs the instructions N times
-      repeat forever ... end repeat   runs the instructions until the generation is aborted
-    A script with no "repeat forever" is finite: when its last instruction completes, the
-    generation is done, the last sample is held at the output, and check_generation_status()
-    returns True.
-
-    On vector signal transceivers such as the PXIe-5840/5841/5842, repeats can be nested only one
-    level deep, inside a "repeat forever" that is the only top-level instruction of the script.
-    (The "repeat until scriptTriggerN" form is shown in nirfsg_script_repeat_until.py.)
-
-    This example offers two scripts built from two tone waveforms (above and below the carrier):
-      FINITE - toneUp once, toneDown N times, toneUp once, then the generation is done.
-      NESTED - repeats "toneUp once, toneDown N times" forever.
-
-Steps:
-    1. Configure the RF settings, SCRIPT mode, I/Q rate, and signal bandwidth.
-    2. Write the waveforms and the selected script.
-    3. Generate. A FINITE script is monitored until it completes or the timeout expires.
-'''
+'''Demonstrates finite and continuous repetition of a scripted waveform.'''
 
 import argparse
 import nirfsg

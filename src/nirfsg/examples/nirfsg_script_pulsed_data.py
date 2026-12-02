@@ -1,38 +1,4 @@
-'''Uses a script to generate pulsed RF data, such as a TDMA frame with one active time slot.
-
-Python counterpart of the NI-RFSG .NET "Scripts/PulsedData" example.
-
-Background:
-    A pulsed signal can be built from two short waveforms instead of one long one:
-      carrier - a constant-envelope burst (I = 1, Q = 0), which is a tone at the carrier frequency.
-      offTime - all zeros, so no RF output.
-    The script plays carrier for one time slot and offTime for the remaining slots of the
-    frame, and repeats the frame forever. Changing the duty cycle only needs a new script,
-    not new waveforms.
-
-        script pulsedData
-            repeat forever
-                repeat <time slots - 1>
-                    generate offTime
-                end repeat
-                generate carrier
-            end repeat
-        end script
-
-    Notes:
-      - power_level_type is set to PEAK so that power_level is the power during the pulse.
-        With AVERAGE, the power would be averaged over the on and off times of each waveform.
-      - phase_continuity_enabled is set to DISABLE. Phase continuity keeps the carrier phase
-        continuous across waveform boundaries, which a gated tone does not need.
-      - Each waveform must be a multiple of the waveform quantum, so the time slot length is
-        coerced to the nearest valid number of samples.
-
-Steps:
-    1. Configure the RF settings, SCRIPT mode, PEAK power, I/Q rate, and phase continuity.
-    2. Compute the time slot size from the frame period, the number of slots, and the quantum.
-    3. Write the carrier and offTime waveforms and the script.
-    4. Generate for the requested time.
-'''
+'''Uses a script to generate pulsed RF data, such as a TDMA frame with one active time slot.'''
 
 import argparse
 import nirfsg

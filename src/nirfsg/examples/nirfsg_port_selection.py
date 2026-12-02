@@ -1,18 +1,4 @@
-'''Selects the RF port to generate on, on a multi-port device such as the PXIe-5830/5831/5832.
-
-Background:
-    Some vector signal transceivers have several RF ports. available_ports lists the ports of
-    the instrument configuration, and selected_ports chooses the port that the generation uses:
-      PXIe-5830           if0, if1
-      PXIe-5831/5832      if0, if1, and the mmRH-5582 ports, named rf<0-1>/port<x>
-      PXIe-5840/5841/...  '' (empty string), because there is only one port
-    Per-port properties, such as the de-embedding settings, are accessed through the ports[]
-    repeated capability, for example session.ports['if1'].deembedding_selected_table.
-
-Steps:
-    1. Print the available ports and select the requested one.
-    2. Generate a CW tone on that port.
-'''
+'''Generates a tone on a selected RF port of a multiport signal generator.'''
 
 import argparse
 import nirfsg

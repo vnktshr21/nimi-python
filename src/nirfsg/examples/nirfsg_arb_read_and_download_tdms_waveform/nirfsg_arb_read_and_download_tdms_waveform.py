@@ -1,33 +1,4 @@
-'''Reads waveforms from a TDMS file, downloads them to the device, and generates them.
-
-Python counterpart of the NI-RFSG .NET "ArbitraryWaveforms/GenFromFileSingle" and
-"ArbitraryWaveforms/GenFromFileMultiple" examples.
-
-Background:
-    Waveforms created with NI tools such as the RFmx waveform creator or the NI modulation
-    toolkits are often saved as TDMS files. read_and_download_waveform_from_file_tdms() reads one
-    waveform (selected by its index) from the file and writes it to device memory. It also
-    applies the metadata stored with the waveform to that waveform in the session:
-      - I/Q rate (waveform_iq_rate)
-      - peak-to-average power ratio (waveform_papr)
-      - runtime scaling (waveform_runtime_scaling)
-      - signal bandwidth (waveform_signal_bandwidth)
-      - waveform size (waveform_waveform_size)
-      - burst start and stop locations, RF blanking settings, and markers
-    Because these settings are stored as attributes of the waveform (refer to
-    nirfsg_arb_waveform_attributes.py), the session does not need to be configured with them,
-    and a file with several waveforms can be loaded under different names and switched with
-    select_arb_waveform(). The file path must be absolute.
-
-    This folder contains SampleWaveform.tdms, a Bluetooth waveform with one waveform at
-    index 0. Pass --file-path and --waveform-indices to load your own waveforms.
-
-Steps:
-    1. Configure the RF settings and ARB generation mode.
-    2. Read and download each requested waveform from the TDMS file.
-    3. Print the I/Q rate and size that were loaded with each waveform.
-    4. Select each waveform in turn and generate it.
-'''
+'''Reads waveforms from a TDMS file, downloads them to the device, and generates them.'''
 
 import argparse
 import nirfsg
@@ -46,7 +17,6 @@ def example(resource_name, options, frequency, power_level, file_path, waveform_
         waveform_names = []
         for index in waveform_indices:
             name = f'waveform{index}'
-            # The driver needs an absolute path to the TDMS file.
             session.read_and_download_waveform_from_file_tdms(name, os.path.abspath(file_path), index)
             waveform_names.append(name)
 

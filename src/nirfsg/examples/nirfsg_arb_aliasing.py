@@ -1,27 +1,4 @@
-'''Shows how the I/Q rate limits the frequency offsets that a waveform can contain, and what aliasing does.
-
-Based on the "Sample Rate" and "Nyquist and Shannon's Sampling Theorems" topics of the NI-RFSG
-user manual.
-
-Background:
-    The I/Q rate limits the signal that a waveform can represent:
-      - Shannon's sampling theorem: complex samples at iq_rate can only represent frequencies
-        within +/- iq_rate / 2 of the carrier. A tone computed at an offset beyond that
-        produces exactly the same samples as its alias, a tone at (offset - k * iq_rate), so
-        the alias is what is generated.
-      - NI-RFSG interpolates the waveform with a filter that is flat up to 0.4 * iq_rate. Keep
-        signal content within +/- 0.4 * iq_rate (a bandwidth of 0.8 * iq_rate); content
-        between 0.4 and 0.5 * iq_rate may be attenuated.
-    To generate a wider signal, increase the I/Q rate.
-
-    This example computes a tone at the requested offset, finds the frequency that the samples
-    really contain, warns about aliasing or filter attenuation, and generates the tone.
-
-Steps:
-    1. Configure the RF settings, ARB mode, and the I/Q rate, and read back the actual rate.
-    2. Compute the tone and find the frequency that its samples contain.
-    3. Write the tone and generate it.
-'''
+'''Compares requested tone offsets with the offsets in the sampled waveforms to demonstrate aliasing.'''
 
 import argparse
 import nirfsg

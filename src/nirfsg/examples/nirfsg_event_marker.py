@@ -1,41 +1,4 @@
-'''Emits Marker Events at chosen samples of a script, configures their pulse or toggle output, and exports them.
-
-Python counterpart of the NI-RFSG .NET "Scripts/MarkerEvents" example. Based on the "Marker Event
-Details" topic of the NI-RFSG user manual.
-
-Background:
-    A Marker Event is a digital pulse that the device emits when generation reaches a given
-    sample of a waveform. Markers are used to trigger other instruments (for example an
-    analyzer or an oscilloscope) at an exact point in the generated signal. There are four
-    markers, marker0 to marker3. In a script, you place a marker by naming it after the
-    generate instruction, with one or more sample offsets into that waveform:
-
-        generate waveformWithMarkers marker0(0, 5000)
-
-    (In ARB generation mode, marker positions are stored with the waveform instead; refer to
-    nirfsg_arb_marker_events.py.)
-
-    Each marker is a repeated capability, so its properties are set through session.markers[N]:
-      - exported_marker_event_output_terminal: where the pulse is routed, such as 'PFI0' or
-        'PXI_Trig0'. An empty string means the marker is not exported.
-      - marker_event_output_behavior: PULSE emits a pulse of marker_event_pulse_width (in
-        marker_event_pulse_width_units) at each marker position. TOGGLE flips the output
-        level at each marker position, starting from marker_event_toggle_initial_state.
-    get_terminal_name() and the marker_event_terminal_name property return the fully qualified
-    name of the Marker Event, which another device can use as its trigger source.
-
-    With PULSE, every marker pulse has the same width. With TOGGLE, pairs of marker positions
-    create a gate of any length: for example marker0(1000, 3000) drives the output high from
-    sample 1000 to sample 3000, which can gate an external amplifier or define a measurement
-    window. The marker reaches the output terminal slightly after the marked sample reaches
-    RF OUT; refer to nirfsg_event_delay.py to adjust this alignment.
-
-Steps:
-    1. Configure the RF settings, SCRIPT mode, I/Q rate, and signal bandwidth.
-    2. Configure the routing and output behavior of marker0.
-    3. Write a tone waveform and a script that places marker0 at the requested samples.
-    4. Generate for the requested time.
-'''
+'''Emits Marker Events at chosen samples of a script, configures their pulse or toggle output, and exports them.'''
 
 import argparse
 import nirfsg
@@ -64,7 +27,6 @@ end script'''
         waveform = np.exp(2j * np.pi * cycles * np.arange(number_of_samples) / number_of_samples).astype(np.complex64)
         session.signal_bandwidth = 2 * cycles * actual_iq_rate / number_of_samples
 
-        # Configure marker0 through the markers repeated capability.
         marker = session.markers[0]
         marker.exported_marker_event_output_terminal = output_terminal
         marker.marker_event_output_behavior = nirfsg.MarkerEventOutputBehavior[output_behavior]

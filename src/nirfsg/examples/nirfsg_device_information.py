@@ -1,21 +1,4 @@
-'''Reports identity, capability, and status information about an NI RF signal generator.
-
-Background:
-    Many read-only properties describe the instrument and the driver. They are useful for
-    logging the test setup, checking that the expected hardware is installed, or adapting a
-    program to the capabilities of the device. This example reads:
-      - Identity: manufacturer, model, serial number, module and firmware revisions.
-      - Driver: driver revision and the instrument models that the driver supports.
-      - Capabilities: available ports, onboard memory, instantaneous bandwidth, and the
-        arbitrary waveform limits returned by query_arb_waveform_capabilities().
-      - Status: device temperature and the maximum power level that can be set at a frequency.
-    Some of these values depend on the configuration, so set the frequency and the generation
-    mode first, then read them.
-
-Steps:
-    1. Open the session and print the identity and driver information.
-    2. Configure a frequency and print the capability and status information.
-'''
+'''Reports identity, capability, and status information about an NI RF signal generator.'''
 
 import argparse
 import nirfsg
@@ -34,7 +17,7 @@ def example(resource_name, options, frequency):
         print(f'  driver revision    : {session.specific_driver_revision}')
         print(f'  supported models   : {", ".join(session.supported_instrument_models)}')
 
-        # Configure first, then read the values that depend on the configuration.
+        # Report capabilities for the selected RF configuration.
         session.generation_mode = nirfsg.GenerationMode.ARB_WAVEFORM
         session.frequency = frequency
         max_number_waveforms, waveform_quantum, min_waveform_size, max_waveform_size = session.query_arb_waveform_capabilities()

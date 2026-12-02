@@ -1,25 +1,4 @@
-'''Shows how the power level type (average or peak) sets the output power of an arbitrary waveform.
-
-Background:
-    In ARB and SCRIPT generation modes, power_level_type decides what power_level means:
-      AVERAGE - power_level is the average power of the waveform. The driver computes the
-                waveform's peak-to-average power ratio (PAPR) and scales the data, so the peak
-                power is power_level + PAPR. Use it when the signal is specified by its average
-                (RMS) power, as most communication standards are.
-      PEAK    - power_level is the power of a full-scale sample (magnitude 1.0, or 32767 for
-                int16 data). The data is not rescaled, so a waveform whose largest sample is
-                below 1.0 has a lower peak power. PEAK is required for interleaved int16 data,
-                for streaming, and for writing a waveform in several blocks.
-    peak_envelope_power returns the resulting peak power of the generated signal.
-
-    This example writes a two-tone waveform (PAPR = 3.01 dB, normalized to a peak magnitude of
-    1.0), and generates it once with each power level type at the same power_level.
-
-Steps:
-    1. Configure the RF settings, ARB mode, I/Q rate, and signal bandwidth, and write the
-       two-tone waveform.
-    2. For each power level type: set it, generate, and read the peak envelope power.
-'''
+'''Compares average and peak power settings for the same two-tone waveform.'''
 
 import argparse
 import nirfsg

@@ -1,24 +1,4 @@
-'''Performs thermal correction during a long generation when the device temperature drifts.
-
-Python counterpart of the NI-RFSG .NET "Utilities/ThermalCorrection" example.
-
-Background:
-    The gain and the I/Q impairments of an RF signal generator drift with temperature. NI-RFSG
-    corrects for temperature automatically whenever settings change. When the same signal is
-    generated for a long time without any settings change, the device temperature can drift and
-    nothing triggers a correction. In that case, call perform_thermal_correction() while the
-    device is in the Generation state. It re-applies the temperature-dependent corrections for
-    the current temperature.
-
-    This example reads device_temperature periodically and calls perform_thermal_correction()
-    whenever the temperature has moved by more than a threshold since the last correction.
-    Calling it only when needed avoids unnecessary small output transients.
-
-Steps:
-    1. Configure the RF settings and select CW mode.
-    2. Start the generation.
-    3. Periodically read the temperature and perform thermal correction when it has drifted.
-'''
+'''Performs thermal correction during a long generation when the device temperature drifts.'''
 
 import argparse
 import nirfsg
@@ -41,7 +21,6 @@ def example(resource_name, options, frequency, power_level, temperature_threshol
                 temperature = session.device_temperature
                 drift = temperature - last_correction_temperature
                 if abs(drift) > temperature_threshold:
-                    # The device must be generating when this method is called.
                     session.perform_thermal_correction()
                     corrections += 1
                     print(f'Temperature {temperature:.2f} C (drift {drift:+.2f} C): thermal correction performed.')

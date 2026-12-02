@@ -1,31 +1,4 @@
-'''Generates an arbitrary waveform a finite number of times and waits for the generation to complete.
-
-Python counterpart of the NI-RFSG .NET "ArbitraryWaveforms/FiniteGeneration" example.
-
-Background:
-    In arbitrary waveform (ARB) mode the device plays complex baseband I/Q samples from its
-    onboard memory, upconverted to the RF carrier set by the frequency property. By default
-    the selected waveform repeats until abort() is called. If you set
-    arb_waveform_repeat_count_is_finite to True, the device plays the waveform exactly
-    arb_waveform_repeat_count times and then stops. check_generation_status() returns True
-    once the generation is done.
-
-    Waveform sizes must respect the device capabilities returned by
-    query_arb_waveform_capabilities(): the number of samples must be at least
-    min_waveform_size, at most max_waveform_size, and a multiple of waveform_quantum.
-
-    This example plays a single tone at a frequency offset from the carrier. The offset is
-    snapped so that a whole number of tone cycles fits in the waveform. Then consecutive
-    repetitions join without a phase discontinuity, which would otherwise spread energy
-    into spurious tones.
-
-Steps:
-    1. Configure the frequency, power level, ARB generation mode, and I/Q rate.
-    2. Query the waveform capabilities and choose a valid waveform size.
-    3. Build the tone with numpy and set the signal bandwidth.
-    4. Set the repeat count to a finite value.
-    5. Write the waveform, start the generation, and poll until it completes or times out.
-'''
+'''Generates an arbitrary waveform a finite number of times and waits for the generation to complete.'''
 
 import argparse
 import nirfsg
@@ -45,12 +18,10 @@ def example(resource_name, options, frequency, power_level, iq_rate, tone_offset
         session.configure_rf(frequency, power_level)
         session.generation_mode = nirfsg.GenerationMode.ARB_WAVEFORM
 
-        # The driver may coerce the I/Q rate to a value that the hardware supports, so read it
-        # back and use the actual rate to compute the waveform.
+        # Compute the waveform at the actual I/Q rate.
         session.iq_rate = iq_rate
         actual_iq_rate = session.iq_rate
 
-        # Returns (max_number_waveforms, waveform_quantum, min_waveform_size, max_waveform_size).
         _, waveform_quantum, min_waveform_size, max_waveform_size = session.query_arb_waveform_capabilities()
         number_of_samples = _coerce_waveform_size(int(round(actual_iq_rate * waveform_duration)), waveform_quantum, min_waveform_size)
         if number_of_samples > max_waveform_size:
@@ -62,9 +33,7 @@ def example(resource_name, options, frequency, power_level, iq_rate, tone_offset
         t = np.arange(number_of_samples) / actual_iq_rate
         waveform = np.exp(2j * np.pi * actual_tone_offset * t).astype(np.complex64)
 
-        # The signal bandwidth tells the driver how much of the spectrum around the carrier the
-        # waveform occupies. A tone at +/-offset needs at least 2 * |offset| of bandwidth. The
-        # 1 Hz floor keeps the value valid when the tone sits exactly on the carrier.
+        # Cover the tone offset, with a 1 Hz floor for a tone on the carrier.
         session.signal_bandwidth = max(2 * abs(actual_tone_offset), 1.0)
 
         # Play the waveform repeat_count times and then stop.
@@ -81,8 +50,6 @@ def example(resource_name, options, frequency, power_level, iq_rate, tone_offset
             start_time = time.monotonic()
             is_done = False
             while not is_done and time.monotonic() - start_time < timeout:
-                # Returns True after the last repetition has been generated. Raises an
-                # nirfsg.Error if an error occurred during the generation.
                 is_done = session.check_generation_status()
                 time.sleep(0.01)
 

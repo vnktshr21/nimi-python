@@ -1,24 +1,4 @@
-'''Performs a full self-calibration of an NI RF signal generator.
-
-Background:
-    Self-calibration uses the device's onboard references to compensate for drift since the
-    last external calibration, for example after the device temperature has changed.
-    self_cal() calibrates the device and its associated modules, and stores the new
-    calibration data in the onboard nonvolatile memory, so it is used by every later session.
-    It also updates the self-calibration date and temperature.
-
-    Before calibrating:
-      - Let the device warm up, so that the calibration is done at the operating temperature.
-      - If an NI-RFSA session is open on the same device, it cannot access the hardware while
-        the calibration runs. Close and reopen it afterwards to use the new calibration data.
-    Self-calibration can take several minutes. To calibrate only the frequencies and power
-    levels that you use, which is faster, use self_calibrate_range() instead.
-
-Steps:
-    1. Print the date and temperature of the last self-calibration.
-    2. Run self_cal().
-    3. Print the new date and temperature.
-'''
+'''Performs a full self-calibration of an NI RF signal generator.'''
 
 import argparse
 import nirfsg
@@ -26,7 +6,7 @@ import sys
 
 
 def _read_date(read):
-    # Simulated devices do not return a valid calibration date, which raises ValueError.
+    # Allow simulated sessions to report no calibration date.
     try:
         return read()
     except ValueError:

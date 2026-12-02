@@ -1,21 +1,4 @@
-'''Exports the Done Event, which signals that a finite generation has completed.
-
-Based on the "NI-RFSG Event Types" topic of the NI-RFSG user manual.
-
-Background:
-    The Done Event indicates that the generation of the last waveform is complete. It occurs
-    only for finite generations, such as an arbitrary waveform with a finite repeat count or a
-    script that ends without "repeat forever". Another instrument can use it to stop an
-    acquisition, or to start the next step of a test sequence, without polling the generator.
-    Route it with exported_done_event_output_terminal; done_event_terminal_name and
-    get_terminal_name(Signal.DONE_EVENT, '') return its fully qualified name. In the program,
-    check_generation_status() returns True at the same point.
-
-Steps:
-    1. Configure a finite ARB generation (a tone repeated a fixed number of times).
-    2. Export the Done Event.
-    3. Initiate and poll check_generation_status() until the generation is done.
-'''
+'''Routes the Done Event to an output terminal to mark the end of a finite generation.'''
 
 import argparse
 import nirfsg

@@ -1,22 +1,4 @@
-'''Scales waveform data as it is written, with the arbitrary waveform software scaling factor.
-
-Background:
-    arb_waveform_software_scaling_factor multiplies the waveform data by a factor before the data
-    is written with write_arb_waveform(). It lets you reduce the level of a waveform without
-    modifying the data in your program, for example to leave headroom in a waveform file
-    that is already normalized to full scale. The factor applies to the waveforms written
-    after it is set; waveforms already in memory keep their scaling.
-
-    The property is supported only when power_level_type is PEAK. The scaled waveform must stay
-    smaller than 1.0 in complex magnitude. Because power_level is the power of a full-scale
-    sample, a factor of 0.5 lowers the peak power of a full-scale waveform by about 6 dB
-    (20 * log10(0.5)).
-
-Steps:
-    1. Configure the RF settings, ARB mode, PEAK power, I/Q rate, and signal bandwidth.
-    2. For each scaling factor, set the factor and write the same tone under a new name.
-    3. Select and generate each waveform.
-'''
+'''Compares the output of the same tone written with different scaling factors.'''
 
 import argparse
 import nirfsg
@@ -35,13 +17,12 @@ def example(resource_name, options, frequency, power_level, iq_rate, tone_offset
         actual_iq_rate = session.iq_rate
         session.signal_bandwidth = 2 * abs(tone_offset)
 
-        # A full-scale tone. Its magnitude is just below 1.0, so a factor of 1.0 is also valid.
+        # Build a tone just below full scale.
         cycles = round(tone_offset * number_of_samples / actual_iq_rate)
         tone = (0.999 * np.exp(2j * np.pi * cycles * np.arange(number_of_samples) / number_of_samples)).astype(np.complex64)
 
         names = []
         for index, factor in enumerate(scaling_factors):
-            # The factor is applied to the data written after it is set.
             session.arb_waveform_software_scaling_factor = factor
             name = f'scaledTone{index}'
             session.write_arb_waveform(name, tone, False)

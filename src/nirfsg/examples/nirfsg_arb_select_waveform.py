@@ -1,26 +1,4 @@
-'''Stores several arbitrary waveforms on the device and selects which one to generate.
-
-Python counterpart of the NI-RFSG .NET "ArbitraryWaveforms/MultipleArbitraryWaveforms" example.
-
-Background:
-    The device can store many named waveforms in its onboard memory. In ARB generation mode,
-    the waveform that plays when you call initiate() is the one selected with
-    select_arb_waveform() or the arb_selected_waveform property. Selecting a waveform requires
-    the Configuration state, so the generation is aborted and started again for every switch.
-    Because the waveforms are already in memory, switching is much faster than writing a new
-    waveform each time.
-
-    This example writes three waveforms, each containing tones at a frequency offset from
-    the carrier:
-      upperSideband:  exp(+j*2*pi*f*t)  -> one tone at carrier + f
-      lowerSideband:  exp(-j*2*pi*f*t)  -> one tone at carrier - f
-      doubleSideband: cos(2*pi*f*t)     -> two tones at carrier +/- f
-
-Steps:
-    1. Configure the frequency, power level, ARB mode, I/Q rate, and signal bandwidth.
-    2. Write the three named waveforms.
-    3. For each waveform: select it, generate it for a while, and abort.
-'''
+'''Compares upper, lower, and double sidebands by generating three preloaded waveforms in turn.'''
 
 import argparse
 import nirfsg
@@ -50,14 +28,10 @@ def example(resource_name, options, frequency, power_level, iq_rate, tone_offset
             'doubleSideband': np.cos(phase) + 0j,
         }
 
-        # Write each waveform under its own name. Names are case-insensitive and must be
-        # alphanumeric.
         for name, data in waveforms.items():
             session.write_arb_waveform(name, data.astype(np.complex128), False)
 
         for name in waveforms:
-            # The device must be in the Configuration state to select a waveform. Leaving the
-            # initiate() context below aborts the previous generation.
             session.select_arb_waveform(name)
             print(f'Generating "{session.arb_selected_waveform}" for {generation_time} s...')
             with session.initiate():

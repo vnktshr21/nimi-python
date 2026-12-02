@@ -1,37 +1,4 @@
-'''Steps the power of a waveform loaded from a TDMS file through a script, advancing on triggers.
-
-This advanced example builds a receiver-sensitivity style power ramp from a waveform file, for
-example a Bluetooth packet created by an NI toolkit. Each power step is generated a fixed number
-of times, then the script waits for a trigger, which typically comes from the test program
-after the DUT has been measured at that step. It combines:
-
-  Arb - waveforms loaded from a file:
-      read_and_download_waveform_from_file_tdms() stores the waveform together with the
-      attributes saved in the file: I/Q rate, signal bandwidth, PAPR, burst start and stop
-      locations, and RF blanking. These per-waveform attributes travel with the waveform, so
-      the session does not need to be configured with them.
-  Arb - waveform attributes:
-      The file is loaded once per power step, under a different name, and each copy gets its
-      own waveform_runtime_scaling. The script then selects the power by naming the waveform,
-      so no property changes are needed during the generation.
-  Arb - script mode:
-          for each step k: wait until scriptTrigger0, then generate step<k> <repetitions> times
-      The script is finite, so the generation completes after the last step.
-  Triggers:
-      Start Trigger   - starts the ramp (software or digital edge).
-      scriptTrigger0  - advances to the next power step (software or digital edge).
-  Events:
-      A Marker Event at the start of each repetition marks every generated packet. The
-      file can already use a marker for RF blanking (rf_blanking_source), so the example picks
-      a marker that is not in use. The Done Event marks the end of the ramp.
-
-Steps:
-    1. Configure the RF frequency and power level, SCRIPT mode, and PEAK power.
-    2. Load the TDMS waveform once per power step and set the runtime scaling of each copy.
-    3. Print the attributes loaded from the file.
-    4. Write the ramp script, with a marker on a free marker line.
-    5. Configure the triggers and event exports, initiate, and advance through the steps.
-'''
+'''Steps the power of a waveform loaded from a TDMS file through a script, advancing on triggers.'''
 
 import argparse
 import nirfsg
@@ -48,10 +15,9 @@ def example(resource_name, options, frequency, power_level, file_path, waveform_
     with nirfsg.Session(resource_name=resource_name, id_query=False, reset_device=False, options=options) as session:
         session.configure_rf(frequency, power_level)
         session.generation_mode = nirfsg.GenerationMode.SCRIPT
-        # power_level is the peak power of the packet at a runtime scaling of 0 dB.
         session.power_level_type = nirfsg.PowerLevelType.PEAK
 
-        # Load the file once per power step. Each copy keeps the attributes stored in the file.
+        # Keep a separate copy of the waveform for each power step.
         step_names = []
         for step, scaling in enumerate(power_steps_db):
             name = f'step{step}'

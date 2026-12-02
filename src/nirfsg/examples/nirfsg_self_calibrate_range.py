@@ -1,28 +1,4 @@
-'''Self-calibrates only a range of frequencies and power levels, which is faster than a full self-calibration.
-
-Background:
-    self_calibrate_range() self-calibrates every configuration within the given frequency and
-    peak power level limits. Because it covers only the settings that your test uses, it is
-    faster than self_cal(). Its results differ from those of self_cal():
-      - They are kept only until the system restarts or clear_self_calibrate_range() is called.
-      - They do not update the stored self-calibration date and temperature.
-    Some steps can be skipped to save more time, at the cost of the performance that the step
-    calibrates. Combine SelfCalibrateRangeStepsToOmit flags with the | operator:
-      LO_SELF_CAL           - LO power level
-      POWER_LEVEL_ACCURACY  - power level accuracy
-      RESIDUAL_LO_POWER     - residual LO power (carrier leakage)
-      IMAGE_SUPPRESSION     - residual sideband image
-      SYNTHESIZER_ALIGNMENT - LO PLL (VCO) alignment
-    OMIT_NONE runs every step, which NI recommends for the best results.
-
-    As for self_cal(), disconnect any signal from the RF IN and IQ IN ports, and note that an
-    NI-RFSA session on the same device cannot access the hardware while the calibration runs.
-
-Steps:
-    1. Combine the requested steps to omit.
-    2. Run self_calibrate_range() for the requested frequency and power ranges.
-    3. Optionally discard the range calibration with clear_self_calibrate_range().
-'''
+'''Runs self-calibration over a selected range of frequencies and power levels.'''
 
 import argparse
 import functools
@@ -35,7 +11,6 @@ OMIT_STEPS = [name for name in nirfsg.SelfCalibrateRangeStepsToOmit.__members__ 
 
 def example(resource_name, options, min_frequency, max_frequency, min_power_level, max_power_level, steps_to_omit, clear_range):
     with nirfsg.Session(resource_name=resource_name, id_query=False, reset_device=False, options=options) as session:
-        # OMIT_NONE (0) is the starting value, so an empty list runs every step.
         omit = functools.reduce(operator.or_, (nirfsg.SelfCalibrateRangeStepsToOmit[step] for step in steps_to_omit), nirfsg.SelfCalibrateRangeStepsToOmit.OMIT_NONE)
         print(f'Self-calibrating {min_frequency / 1e6} MHz to {max_frequency / 1e6} MHz, {min_power_level} dBm to {max_power_level} dBm, omitting {omit!r}...')
         session.self_calibrate_range(omit, min_frequency, max_frequency, min_power_level, max_power_level)

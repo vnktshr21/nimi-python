@@ -1,35 +1,4 @@
-'''Shares one NI-RFSG session between threads safely, using session.lock().
-
-Background:
-    A session can be used from several Python threads, for example one thread that changes
-    the signal while another monitors the generation. Every nirfsg method and property access
-    locks the session for the duration of that single call, so individual calls never
-    interleave. A sequence of calls is not protected, though: another thread can run between
-    "set the frequency" and "set the power level", and observe or change a half-updated
-    configuration.
-
-    To make a sequence atomic, hold the session lock around it:
-      with session.lock():          # preferred: always released, even on exceptions
-          ...
-    or call session.lock() and session.unlock() yourself, using try/finally so that the
-    lock is always released. The lock is re-entrant, so the nirfsg calls inside the block
-    (which lock the session again) do not deadlock. Other threads that use the session wait
-    until the lock is released.
-
-    This example runs two threads during a CW generation:
-      monitor thread - every interval, takes the lock and reads the frequency, power level,
-                       and generation status as one consistent snapshot.
-      control thread - steps through (frequency, power level) pairs. For each step it takes
-                       the lock, writes both values, and waits for the output to settle, so
-                       the monitor never sees a frequency from one step with the power level
-                       of another.
-    Exceptions raised in a thread are collected and raised again in the main thread.
-
-Steps:
-    1. Configure CW generation and start it.
-    2. Start the monitor and control threads.
-    3. Wait for the control thread to finish its steps, then stop the monitor.
-'''
+'''Sweeps frequency and power in one thread while another monitors the same NI-RFSG session.'''
 
 import argparse
 import datetime
@@ -64,8 +33,7 @@ def example(resource_name, options, start_frequency, stop_frequency, start_power
         def control():
             try:
                 for frequency, power_level in steps:
-                    # lock() and unlock() can also be called explicitly. Use try/finally so the
-                    # lock is released even if a call fails.
+                    # Keep each retune together so the monitor does not read a partial update.
                     session.lock()
                     try:
                         session.frequency = frequency

@@ -1,27 +1,4 @@
-'''Blanks the RF output outside the bursts of a bursted waveform (RF blanking).
-
-Background:
-    A bursted signal, such as a TDD frame, is on for part of each period and off for the rest.
-    Zero-valued samples alone leave some residual output (carrier leakage and noise) during the
-    off time. RF blanking strongly attenuates the RF output outside the bursts, which improves
-    the on/off ratio. It is configured per waveform, through the waveforms[] repeated capability:
-      set_waveform_burst_start_locations() / set_waveform_burst_stop_locations()
-          the samples at which each burst starts and stops
-      waveform_rf_blanking
-          ENABLE blanks the RF output outside the bursts. When rf_blanking_source is empty (the
-          default), the driver derives the blanking from the burst locations.
-    The burst locations are set after the waveform is written. The matching get_* methods
-    read them back. On the PXIe-5840/5841, RF blanking does not occur below 120 MHz.
-
-    Use PEAK power for bursted signals, so that power_level is the power during the burst.
-    With AVERAGE, the power would be averaged over the on and off times.
-
-Steps:
-    1. Configure the RF settings, ARB mode, PEAK power, I/Q rate, and signal bandwidth.
-    2. Write a waveform with one tone burst and zeros elsewhere.
-    3. Set the burst start and stop locations and enable RF blanking.
-    4. Generate the waveform.
-'''
+'''Blanks the RF output outside the bursts of a bursted waveform (RF blanking).'''
 
 import argparse
 import nirfsg

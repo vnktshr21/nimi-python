@@ -1,20 +1,4 @@
-'''Runs the self-test of an NI RF signal generator.
-
-Background:
-    self_test() runs a quick series of tests that check that the device is powered up and
-    responding. It does not test external connections, and it is not a calibration or a full
-    functional test. The device must be in the Configuration state, so run it before
-    initiating a generation.
-
-    self_test() returns nothing when the test passes. When it fails, it raises
-    nirfsg.errors.SelfTestError, whose code and message attributes describe the failure.
-    Running the self-test at the start of a test sequence catches a missing or faulty
-    instrument before any measurement is made.
-
-Steps:
-    1. Open a session and run the self-test.
-    2. Report the result.
-'''
+'''Runs the self-test of an NI RF signal generator.'''
 
 import argparse
 import nirfsg

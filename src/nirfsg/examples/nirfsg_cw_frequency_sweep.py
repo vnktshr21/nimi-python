@@ -1,21 +1,4 @@
-'''Sweeps the frequency of a continuous wave (CW) tone by stopping, reconfiguring, and restarting the generation at each point.
-
-Python counterpart of the NI-RFSG .NET "Sweeps/FrequencySweep" example.
-
-Background:
-    The regular way to change a setting is to make the change in the Configuration state: abort
-    the generation, set the new value, and initiate again. initiate() applies the new
-    configuration and waits for the output to settle before it returns. This works on every
-    device, including devices that cannot change the frequency while generating (for example
-    the PXIe-5820). Each point takes longer than with on-the-fly (OTF) reconfiguration, and
-    the output is off briefly between points. For the OTF version of this sweep, refer to
-    nirfsg_cw_frequency_sweep_otf.py.
-
-Steps:
-    1. Open a session, select CW mode, and configure the start frequency and the power level.
-    2. For each frequency point: set the frequency, start the generation, check its status,
-       dwell for the requested time, and abort.
-'''
+'''Sweeps the frequency of a continuous wave (CW) tone by stopping, reconfiguring, and restarting the generation at each point.'''
 
 import argparse
 import nirfsg
@@ -32,10 +15,7 @@ def example(resource_name, options, start_frequency, stop_frequency, number_of_p
         session.configure_rf(frequencies[0], power_level)
 
         for point, frequency in enumerate(frequencies):
-            # Configuration state: the new value is applied by the next initiate().
             session.frequency = frequency
-            # initiate() applies the configuration and waits for the output to settle.
-            # Leaving the "with" block aborts the generation before the next point.
             with session.initiate():
                 session.check_generation_status()
                 print(f'Point {point + 1}/{number_of_points}: generating {session.frequency / 1e6:.3f} MHz at {power_level} dBm')

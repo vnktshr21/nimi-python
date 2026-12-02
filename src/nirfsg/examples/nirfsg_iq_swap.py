@@ -1,19 +1,4 @@
-'''Swaps the I and Q signals, which mirrors the generated spectrum around the carrier.
-
-Background:
-    iq_swap_enabled exchanges the I and Q data before upconversion. Swapping I and Q is the same
-    as conjugating the baseband signal and rotating it by 90 degrees, so every frequency
-    component at carrier + f moves to carrier - f. Use it, for example, to test a receiver
-    with an inverted spectrum, or to correct a waveform file whose I and Q columns were
-    exchanged.
-
-    This example writes a single tone above the carrier, generates it, then enables the swap
-    and generates it again. A spectrum analyzer shows the tone move to the mirrored frequency.
-
-Steps:
-    1. Configure the RF settings, ARB mode, I/Q rate, and signal bandwidth, and write a tone.
-    2. Generate with iq_swap_enabled False, then with iq_swap_enabled True.
-'''
+'''Swaps the I and Q signals, which mirrors the generated spectrum around the carrier.'''
 
 import argparse
 import nirfsg

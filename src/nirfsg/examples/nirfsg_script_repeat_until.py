@@ -1,30 +1,4 @@
-'''Repeats part of a script until a Script Trigger arrives, with the script instruction "repeat until scriptTrigger<N>".
-
-Based on the "repeat/end repeat" topic of the NI-RFSG user manual.
-
-Background:
-    "repeat until scriptTrigger0 ... end repeat" runs the enclosed instructions again and again
-    until Script Trigger 0 is received. The trigger does not interrupt the loop immediately: the
-    instructions of the current pass are completed first, then the script continues after
-    "end repeat". This keeps every waveform intact, so the loop length sets how quickly the script
-    can react.
-
-    This example runs a finite script:
-
-        generate toneUp
-        repeat until scriptTrigger0
-            generate toneDown
-        end repeat
-        generate toneUp
-
-    The program sends a software Script Trigger after a delay; the script then finishes the
-    current toneDown, plays toneUp once more, and the generation is done.
-
-Steps:
-    1. Configure the RF settings, SCRIPT mode, I/Q rate, and signal bandwidth.
-    2. Configure scriptTrigger0 as a software trigger, and write the waveforms and the script.
-    3. Initiate, send the Script Trigger after the delay, and wait for the script to complete.
-'''
+'''Repeats a waveform sequence until a Script Trigger arrives.'''
 
 import argparse
 import nirfsg

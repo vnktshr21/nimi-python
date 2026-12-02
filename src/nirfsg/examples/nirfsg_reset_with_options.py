@@ -1,32 +1,8 @@
-'''Resets the session to its default settings while keeping selected items, such as the waveforms.
-
-Background:
-    NI-RFSG offers several ways to return a session to its default state:
-      reset()               - aborts the generation, resets every property to its default value,
-                              deletes the de-embedding tables, and clears all signal routes.
-      reset_with_options()  - the same, except for the items selected with the
-                              ResetWithOptionsStepsToOmit flags. Combine flags with |:
-                                WAVEFORMS          keep the waveforms in device memory
-                                SCRIPTS            keep the scripts
-                                ROUTES             keep the signal routes
-                                DEEMBEDDING_TABLES keep the de-embedding tables
-                              NONE omits no steps.
-    Keeping the waveforms avoids writing them again, which saves time when the waveforms are
-    large. On devices shared with NI-RFSA, such as the PXIe-5830/5831/5832/5840/5841/5842,
-    reset() also clears routes that an NI-RFSA session is using; NI recommends
-    reset_with_options() with ROUTES in that case.
-
-Steps:
-    1. Change the power level from its default and write a waveform.
-    2. Call reset_with_options() with the requested items to keep, and show that the power
-       level is back to its default and whether the waveform still exists.
-'''
+'''Checks whether the power level returns to its default and the loaded waveform survives a selective reset.'''
 
 import argparse
-import functools
 import nirfsg
 import numpy as np
-import operator
 import sys
 
 KEEP_CHOICES = [name for name in nirfsg.ResetWithOptionsStepsToOmit.__members__ if name != 'NONE']
@@ -40,8 +16,9 @@ def example(resource_name, options, keep):
         session.write_arb_waveform('myWaveform', np.ones(1000, dtype=np.complex64), False)
         print(f'Before reset: power level {session.power_level} dBm, waveform exists: {session.check_if_waveform_exists("myWaveform")}')
 
-        # NONE (0) is the starting value, so an empty list resets everything.
-        steps_to_omit = functools.reduce(operator.or_, (nirfsg.ResetWithOptionsStepsToOmit[item] for item in keep), nirfsg.ResetWithOptionsStepsToOmit.NONE)
+        steps_to_omit = nirfsg.ResetWithOptionsStepsToOmit.NONE
+        for item in keep:
+            steps_to_omit |= nirfsg.ResetWithOptionsStepsToOmit[item]
         session.reset_with_options(steps_to_omit)
         print(f'After reset_with_options({steps_to_omit!r}): power level {session.power_level} dBm (default {default_power_level} dBm), '
               f'waveform exists: {session.check_if_waveform_exists("myWaveform")}')

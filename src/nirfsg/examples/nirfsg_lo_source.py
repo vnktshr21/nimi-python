@@ -1,25 +1,4 @@
-'''Selects the source of each local oscillator (LO) on a device with several LOs, such as the PXIe-5830/5831/5832.
-
-Background:
-    A vector signal transceiver upconverts the baseband signal with one or more LOs. On the
-    PXIe-5830/5831/5832, the LOs are addressed with the los[] repeated capability: los[1] is
-    LO1 and los[2] is LO2. lo_source selects where each LO comes from:
-      ONBOARD                - the device's own synthesizer (default)
-      LO_IN                  - an external LO connected to LO IN
-      SG_SA_SHARED           - one internal LO shared by NI-RFSG and NI-RFSA, for example for
-                               loopback measurements with correlated phase noise
-      AUTOMATIC_SG_SA_SHARED - NI-RFSG configures the sharing with NI-RFSA automatically
-      SECONDARY              - a secondary LO on supported configurations
-    Not every source is valid on every device; refer to the LO sharing topics of your device.
-    With an onboard LO, lo_frequency is read-only and reports the frequency the LO is tuned to.
-
-    On single-LO devices, such as the PXIe-5840/5841, the LO properties are set directly on the
-    session.
-
-Steps:
-    1. Set the source of LO1 and LO2.
-    2. Generate a CW tone and read the frequency of each LO.
-'''
+'''Generates a tone with separately selected sources for two local oscillators.'''
 
 import argparse
 import nirfsg

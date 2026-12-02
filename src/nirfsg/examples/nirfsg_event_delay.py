@@ -1,25 +1,4 @@
-'''Delays the Marker, Started, and Done Events relative to the RF output, with the events delay property.
-
-Based on the "Marker Event Details" topic of the NI-RFSG user manual.
-
-Background:
-    By default, NI-RFSG delays its events so that they line up with the waveform data at the RF
-    output. events_delay adds an extra delay, in seconds, to the Started Event, the Done Event,
-    and all Marker Events. Use it to compensate for delays outside the generator, for example
-    a long cable to the device under test or the trigger latency of the instrument that receives
-    the events. On the PXIe-5820/5830/5831/5832/5840/5841/5842 the valid range is 0 to 3.276 us.
-    events_delay can be set in the Configuration or the Generation state; decreasing it while
-    generating can drop markers.
-
-    This example generates a tone with a marker at the start of every repetition, exported to a
-    terminal, and steps events_delay while generating. On an oscilloscope, the marker moves
-    relative to the RF burst edges.
-
-Steps:
-    1. Configure the RF settings, ARB mode, I/Q rate, and signal bandwidth, and write a tone.
-    2. Place marker0 at sample 0 and export it.
-    3. Start the generation and step events_delay through increasing values.
-'''
+'''Shifts the Marker, Started, and Done Events relative to the generated RF signal.'''
 
 import argparse
 import nirfsg
@@ -42,7 +21,6 @@ def example(resource_name, options, frequency, power_level, iq_rate, marker_term
         session.markers[0].exported_marker_event_output_terminal = marker_terminal
 
         with session.initiate():
-            # Increase the delay step by step; decreasing it while generating can drop markers.
             for delay in sorted(event_delays):
                 session.events_delay = delay
                 session.check_generation_status()

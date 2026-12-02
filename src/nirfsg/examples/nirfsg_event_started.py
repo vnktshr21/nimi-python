@@ -1,23 +1,4 @@
-'''Exports the Started Event, which marks the moment the generation actually begins.
-
-Based on the "NI-RFSG Event Types" topic of the NI-RFSG user manual.
-
-Background:
-    The Started Event is emitted when the generator has received its Start Trigger and begins
-    generating, so another instrument that starts on the Started Event is aligned with the start
-    of the signal rather than with the trigger. Route it with exported_started_event_output_terminal ('PFI0',
-    'PXI_Trig0', ...; an empty string means not exported). The fully qualified name, returned by
-    started_event_terminal_name or get_terminal_name(Signal.STARTED_EVENT, ''), can be used as a
-    trigger source by another device.
-
-    This example arms the generation with a software Start Trigger, so that the Started Event
-    occurs when the program sends the trigger.
-
-Steps:
-    1. Configure the RF settings and ARB mode, and write a tone.
-    2. Configure a software Start Trigger and export the Started Event.
-    3. Initiate, send the Start Trigger, and monitor the generation.
-'''
+'''Routes the Started Event to an output terminal so another instrument can observe the start of generation.'''
 
 import argparse
 import nirfsg

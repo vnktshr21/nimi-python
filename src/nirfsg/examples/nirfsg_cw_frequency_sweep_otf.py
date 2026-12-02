@@ -1,33 +1,4 @@
-'''Sweeps the frequency of a continuous wave (CW) tone with on-the-fly (OTF) reconfiguration, without stopping the generation.
-
-Python counterpart of the NI-RFSG .NET "Sweeps/FrequencySweep(565xand5673)" example.
-
-Background:
-    On-the-fly (OTF) reconfiguration, also called a dynamic change, means writing a property
-    while the device is in the Generation state. On devices such as the PXIe-5644/5645/5646,
-    PXIe-5650/5651/5652/5653/5654, PXIe-5673/5673E, and PXIe-5830/5831/5832/5840/5841/5842, the
-    frequency and power_level properties support it. This lets you step a tone across a band
-    without stopping and restarting the generation for every point. After each change, call
-    wait_until_settled() so that the output has settled before the next part of your test,
-    such as measuring the DUT, runs.
-
-    How long the device waits for the frequency to settle is controlled by:
-      - frequency_settling_units: how to interpret frequency_settling.
-          TIME_AFTER_LOCK - seconds to wait after the LO PLL locks.
-          TIME_AFTER_IO   - seconds to wait after the frequency is written to the hardware.
-          PPM             - wait until the frequency is within this many parts per million.
-      - frequency_settling: the settling value in those units.
-
-    Devices without OTF support (for example the PXIe-5820) must instead abort the
-    generation, change the frequency, and initiate again, as in nirfsg_cw_frequency_sweep.py.
-
-Steps:
-    1. Open a session, select CW mode, and configure the start frequency and the power level.
-    2. Configure the frequency settling criteria.
-    3. Start the generation once.
-    4. For each frequency point, while generating: write the frequency property (OTF), wait for
-       the output to settle, check the generation status, and dwell for the requested time.
-'''
+'''Sweeps the frequency of a continuous wave (CW) tone with on-the-fly (OTF) reconfiguration, without stopping the generation.'''
 
 import argparse
 import datetime
@@ -45,19 +16,15 @@ def example(resource_name, options, start_frequency, stop_frequency, number_of_p
         session.generation_mode = nirfsg.GenerationMode.CW
         session.configure_rf(frequencies[0], power_level)
 
-        # Wait settling_time seconds after the LO locks before the device reports that it has settled.
         session.frequency_settling_units = nirfsg.FrequencySettlingUnits.TIME_AFTER_LOCK
         session.frequency_settling = settling_time
 
         with session.initiate():
             for point, frequency in enumerate(frequencies):
-                # OTF reconfiguration: write the new frequency while the device is generating.
                 session.frequency = frequency
 
-                # Block until the output has settled, or raise an error after 10 seconds.
                 session.wait_until_settled(datetime.timedelta(seconds=10))
 
-                # Report any error that occurred during the generation.
                 session.check_generation_status()
 
                 print(f'Point {point + 1}/{number_of_points}: generating {session.frequency / 1e6:.3f} MHz at {power_level} dBm')

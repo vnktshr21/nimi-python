@@ -1,33 +1,4 @@
-'''Gates bursts with the level of a hardware signal (digital level Script Trigger).
-
-Python counterpart of the digital level case of the NI-RFSG .NET "Triggers/ScriptTrigger-HardwareSource"
-example. Based on the "Script Trigger Details" and "Digital Level" topics of the NI-RFSG user manual.
-
-Background:
-    A digital level trigger is asserted for as long as its source is at the active level, not
-    just at an edge. Only Script Triggers can be configured for a digital level, with
-    script_triggers[N].configure_digital_level_script_trigger(source, level). The level is
-    passed as an integer, so use the value of a ScriptTriggerDigitalLevelActiveLevel member
-    (HIGH or LOW). The settings can be read back with script_trigger_type,
-    digital_level_script_trigger_source, and digital_level_script_trigger_active_level.
-
-    This example uses the level as a gate:
-
-        repeat forever
-            repeat until scriptTrigger0
-                generate idle
-            end repeat
-            generate burst
-        end repeat
-
-    While the source is inactive, the script keeps generating the silent idle waveform. While it
-    is active, every pass ends the "repeat until" loop, so bursts are generated back to back.
-
-Steps:
-    1. Configure the RF settings, SCRIPT mode, PEAK power, I/Q rate, and signal bandwidth.
-    2. Configure scriptTrigger0 for a digital level and read the settings back.
-    3. Write the idle and burst waveforms and the script, and generate for the requested time.
-'''
+'''Gates bursts with the level of a hardware signal (digital level Script Trigger).'''
 
 import argparse
 import nirfsg
@@ -55,7 +26,6 @@ def example(resource_name, options, frequency, power_level, iq_rate, tone_offset
         session.signal_bandwidth = 2 * abs(tone_offset)
 
         trigger = session.script_triggers[0]
-        # This method takes the active level as an integer, so pass the value of the enum member.
         trigger.configure_digital_level_script_trigger(trigger_source, nirfsg.ScriptTriggerDigitalLevelActiveLevel[active_level].value)
         print(f'scriptTrigger0: {trigger.script_trigger_type}, source {trigger.digital_level_script_trigger_source}, active level {trigger.digital_level_script_trigger_active_level}')
 

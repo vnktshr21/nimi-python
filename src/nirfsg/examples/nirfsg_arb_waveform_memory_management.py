@@ -1,21 +1,4 @@
-'''Lists, checks, and clears the arbitrary waveforms stored in device memory.
-
-Background:
-    Waveforms written with write_arb_waveform() stay in the onboard memory of the device until
-    they are cleared. To manage them:
-      get_all_named_waveform_names()   the names of all stored waveforms
-      check_if_waveform_exists(name)   whether a waveform is stored
-      clear_arb_waveform(name)         removes one waveform and the properties assigned to it
-      clear_all_arb_waveforms()        removes every waveform
-    query_arb_waveform_capabilities() returns the limits that apply when writing waveforms:
-    the maximum number of waveforms, the waveform quantum, and the minimum and maximum
-    waveform sizes. Clear waveforms that are no longer needed to free memory for new ones.
-
-Steps:
-    1. Print the waveform capabilities of the device.
-    2. Write several waveforms and list them.
-    3. Clear one waveform, check that it no longer exists, then clear all waveforms.
-'''
+'''Lists, checks, and clears the arbitrary waveforms stored in device memory.'''
 
 import argparse
 import nirfsg

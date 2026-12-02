@@ -1,26 +1,4 @@
-'''Generates a multitone signal with uniformly spaced tones.
-
-Python counterpart of the NI-RFSG .NET "ArbitraryWaveforms/MultitoneUniformSpacing" example.
-
-Background:
-    A multitone signal is a set of tones with equal amplitude, spaced evenly around the
-    carrier. It is often used to test amplifier intermodulation distortion and the
-    flatness of a receiver. The peak-to-average power ratio (PAPR) of a multitone depends
-    heavily on the tone phases. When every tone starts at the same phase, the tones add up
-    coherently and the PAPR is about 10*log10(N) dB for N tones. Schroeder phases
-    (phi_k = -pi * k^2 / N) spread the peaks out in time and give a much lower PAPR. A lower
-    PAPR lets the device drive the DAC harder, which improves the dynamic range.
-
-    The waveform holds a whole number of periods of the multitone, and its length is a multiple
-    of the waveform quantum, so it repeats seamlessly. power_level is the average power of the
-    whole multitone, so each of the N tones is about 10*log10(N) dB below power_level.
-
-Steps:
-    1. Configure ARB mode and the I/Q rate.
-    2. Build one period of the multitone with numpy.
-    3. Set the carrier frequency, power level, and signal bandwidth (the span of the tones).
-    4. Write the waveform and generate it.
-'''
+'''Generates a multitone signal with uniformly spaced tones.'''
 
 import argparse
 import nirfsg

@@ -1,33 +1,4 @@
-'''Generates one burst on each rising or falling edge of a hardware signal (digital edge Script Trigger).
-
-Python counterpart of the digital edge case of the NI-RFSG .NET "Triggers/ScriptTrigger-HardwareSource"
-example. Based on the "Script Trigger Details" and "Digital Edge" topics of the NI-RFSG user manual.
-
-Background:
-    script_triggers[N].configure_digital_edge_script_trigger(source, edge) makes Script Trigger N
-    fire on an edge of a digital signal:
-      source - a terminal such as 'PFI0' or a PXI trigger line such as 'PXI_Trig1'.
-      edge   - ScriptTriggerDigitalEdgeEdge.RISING or FALLING.
-    The settings can be read back with script_trigger_type, digital_edge_script_trigger_source,
-    and digital_edge_script_trigger_edge. A software trigger sent with
-    send_software_edge_trigger() also asserts the Script Trigger, which is useful for testing
-    without the hardware signal, or as a timeout.
-
-    The script waits for scriptTrigger0, generates one burst, and waits again, so each edge
-    produces one burst. disable_script_trigger() returns the trigger to type NONE.
-
-        repeat forever
-            clear scriptTrigger0
-            wait until scriptTrigger0
-            generate burst
-        end repeat
-
-Steps:
-    1. Configure the RF settings, SCRIPT mode, PEAK power, I/Q rate, and signal bandwidth.
-    2. Configure scriptTrigger0 for a digital edge and read the settings back.
-    3. Write the burst and the script, and generate for the requested time.
-    4. Disable the Script Trigger.
-'''
+'''Generates one burst on each rising or falling edge of a hardware signal (digital edge Script Trigger).'''
 
 import argparse
 import nirfsg

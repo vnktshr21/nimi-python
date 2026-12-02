@@ -1,21 +1,4 @@
-'''Changes the output power with the arbitrary waveform digital gain while the device is generating.
-
-Background:
-    arb_digital_gain multiplies the waveform data by a gain, in dB, after the interpolation
-    filters. It changes the output power without changing the analog signal path (attenuators
-    and amplifiers), and it can be changed while the device is in the Generation state. This
-    is useful for small, fast level changes, for example to step a signal through a receiver's
-    dynamic range.
-
-    The digital gain does not change the power_level property. The actual output power is
-    approximately power_level + arb_digital_gain. Positive gains can clip the waveform or cause
-    overflows; keep the gain at or below 0 dB unless the waveform has headroom.
-
-Steps:
-    1. Configure the RF settings, ARB mode, I/Q rate, and signal bandwidth, and write a tone.
-    2. Start the generation.
-    3. Step arb_digital_gain through the requested values while generating.
-'''
+'''Changes the output power with the arbitrary waveform digital gain while the device is generating.'''
 
 import argparse
 import nirfsg
@@ -39,7 +22,6 @@ def example(resource_name, options, frequency, power_level, iq_rate, tone_offset
 
         with session.initiate():
             for digital_gain in digital_gain_steps:
-                # The digital gain can be changed while the device is generating.
                 session.arb_digital_gain = digital_gain
                 session.check_generation_status()
                 print(f'Digital gain {session.arb_digital_gain:+.1f} dB: output power about {power_level + digital_gain:.1f} dBm')

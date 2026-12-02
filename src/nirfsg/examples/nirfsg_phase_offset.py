@@ -1,19 +1,4 @@
-'''Adjusts the phase of the RF output with the phase offset property.
-
-Background:
-    phase_offset sets the phase, in degrees, of the RF output signal. Its main use is to align
-    the RF outputs of several phase-coherent devices, for example devices that share an LO and
-    are synchronized with NI-TClk, for beamforming or MIMO tests. Measure the phase difference
-    between the outputs with an analyzer, then apply the correction to one of the devices.
-
-    On a single device, changing the phase offset is visible on a vector signal analyzer that
-    is locked to the same Reference Clock: the measured phase of the tone moves by the same
-    number of degrees.
-
-Steps:
-    1. Configure the RF settings and select CW mode.
-    2. For each requested phase offset: set phase_offset, then generate for the step time.
-'''
+'''Generates a tone at successive phase offsets.'''
 
 import argparse
 import nirfsg
@@ -27,7 +12,6 @@ def example(resource_name, options, frequency, power_level, phase_offsets, step_
         session.generation_mode = nirfsg.GenerationMode.CW
 
         for phase_offset in phase_offsets:
-            # Set the phase offset in the Configuration state; initiate() applies it.
             session.phase_offset = phase_offset
             print(f'Phase offset: {session.phase_offset:.1f} degrees')
             with session.initiate():
@@ -38,7 +22,7 @@ def example(resource_name, options, frequency, power_level, phase_offsets, step_
 
 
 def _main(argsv):
-    parser = argparse.ArgumentParser(description='Adjusts the phase of the NI-RFSG RF output with the phase offset property.', formatter_class=argparse.ArgumentDefaultsHelpFormatter)
+    parser = argparse.ArgumentParser(description='Generates a tone at successive phase offsets.', formatter_class=argparse.ArgumentDefaultsHelpFormatter)
     parser.add_argument('-n', '--resource-name', default='PXI1Slot2', help='Resource name of the NI RF signal generator.')
     parser.add_argument('-f', '--frequency', default=1e9, type=float, help='Frequency in Hz.')
     parser.add_argument('-p', '--power-level', default=-10.0, type=float, help='Power level in dBm.')

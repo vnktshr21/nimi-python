@@ -1,35 +1,4 @@
-'''Ignores Script Triggers that arrive too early, with the script instruction "clear scriptTrigger<N>".
-
-Based on the "clear" topic of the NI-RFSG user manual.
-
-Background:
-    A Script Trigger is remembered from the moment it is received until an instruction consumes
-    it ("wait until", "repeat until"). A trigger that arrives while the script is still busy with
-    earlier instructions therefore makes the next "wait until" continue at once. When only
-    triggers that arrive after a certain point should count, place "clear scriptTrigger0" just
-    before the "wait until":
-
-        repeat 100
-            generate preamble
-        end repeat
-        clear scriptTrigger0
-        wait until scriptTrigger0
-        generate payload
-
-    Triggers that are consumed are cleared automatically, so two consecutive
-    "wait until scriptTrigger0" instructions wait for two separate triggers.
-
-    This example sends one trigger while the preamble is still being generated (too early), and
-    a second one afterwards. With "clear", the early trigger is ignored and the payload starts
-    only after the second trigger. Run it with --no-clear to see the payload start right after
-    the preamble instead.
-
-Steps:
-    1. Configure the RF settings, SCRIPT mode, PEAK power, I/Q rate, and signal bandwidth.
-    2. Configure scriptTrigger0 as a software trigger, and write the waveforms and the script.
-    3. Initiate, send an early trigger during the preamble and a second trigger later, and wait
-       for the script to complete.
-'''
+'''Discards Script Triggers received during a preamble so a later trigger starts the payload.'''
 
 import argparse
 import nirfsg
@@ -90,7 +59,7 @@ end script'''
 
 
 def _main(argsv):
-    parser = argparse.ArgumentParser(description='Ignores early Script Triggers with the NI-RFSG script instruction "clear".', formatter_class=argparse.ArgumentDefaultsHelpFormatter)
+    parser = argparse.ArgumentParser(description='Ignores Script Triggers received before the payload is ready.', formatter_class=argparse.ArgumentDefaultsHelpFormatter)
     parser.add_argument('-n', '--resource-name', default='PXI1Slot2', help='Resource name of the NI RF signal generator.')
     parser.add_argument('-f', '--frequency', default=1e9, type=float, help='Carrier frequency in Hz.')
     parser.add_argument('-p', '--power-level', default=-10.0, type=float, help='Peak power level in dBm.')

@@ -1,38 +1,4 @@
-'''Synchronizes the generation of several NI-RFSG devices with NI-TClk.
-
-Python counterpart of the NI-RFSG .NET "Synchronization/5673Synchronization(TClk,SharedLO)" and
-"Synchronization/5673Synchronization(TClk,SharedLO,Script)" examples.
-
-Background:
-    NI-TClk aligns the sample clocks and triggers of several devices, so that their
-    generations start on the same sample clock edge and stay aligned. This is used for
-    MIMO, beamforming, and multi-channel test. Each nirfsg.Session can be passed directly
-    to the nitclk functions:
-      nitclk.configure_for_homogeneous_triggers(sessions)
-          Configures the Start Triggers (and Script Triggers) so that the first session acts
-          as the master and the others follow it.
-      nitclk.synchronize(sessions, min_tclk_period)
-          Aligns the TClk signals of all sessions.
-      nitclk.initiate(sessions)
-          Starts every session in the right order (slaves first, then the master).
-    All devices must share a Reference Clock. In a PXI chassis, use the 10 MHz PXI backplane
-    clock (PXI_CLK).
-
-    With a software Start Trigger on the master, every device is armed by nitclk.initiate() and
-    starts together when the trigger is sent to the master.
-
-    For phase-coherent RF outputs, the devices must also share an LO. Refer to the
-    synchronization topics in the NI-RFSG documentation for the LO sharing options of your
-    device.
-
-Steps:
-    1. Open a session to each device, and configure the same RF settings, ARB waveform, and
-       Reference Clock on each.
-    2. Configure a software Start Trigger on the master (the first session).
-    3. Configure the triggers for homogeneous devices, synchronize, and initiate.
-    4. Send the software Start Trigger to the master, then monitor every device.
-    5. Abort every session.
-'''
+'''Synchronizes the generation of several NI-RFSG devices with NI-TClk.'''
 
 import argparse
 import contextlib
@@ -54,20 +20,18 @@ def example(resource_names, options, frequency, power_level, iq_rate, tone_offse
             actual_iq_rate = session.iq_rate
             session.signal_bandwidth = 2 * abs(tone_offset)
 
-            # Every device locks to the PXI backplane clock, so that all of them share one timebase.
+            # Give every device the same timebase.
             session.configure_ref_clock(nirfsg.ReferenceClockSource.PXI_CLK.value, 10e6)
 
             cycles = round(tone_offset * number_of_samples / actual_iq_rate)
             waveform = np.exp(2j * np.pi * cycles * np.arange(number_of_samples) / number_of_samples).astype(np.complex64)
             session.write_arb_waveform('tone', waveform, False)
 
-        # The master waits for a software Start Trigger. configure_for_homogeneous_triggers()
-        # makes the other devices follow the master's trigger.
+        # Start the synchronized group with one software trigger.
         master = sessions[0]
         master.configure_software_start_trigger()
 
         nitclk.configure_for_homogeneous_triggers(sessions)
-        # 0.0 lets NI-TClk use the smallest TClk period that it supports (200 ns in a single chassis).
         nitclk.synchronize(sessions, 0.0)
         try:
             nitclk.initiate(sessions)

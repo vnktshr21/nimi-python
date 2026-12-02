@@ -1,35 +1,4 @@
-'''Performs a fast forward frequency sweep using in-band retuning.
-
-Python counterpart of the NI-RFSG .NET "Sweeps/ForwardFrequencySweep(5672In-bandRetuning)" and
-"Sweeps/ForwardFrequencySweep(5673In-bandRetuning)" examples.
-
-Background:
-    A vector signal generator upconverts its baseband signal with an LO. The band that can be
-    reached without moving the LO is the instantaneous bandwidth of the device
-    (device_instantaneous_bandwidth), centered on upconverter_center_frequency. When you change
-    frequency normally, the driver retunes the LO for every point, which requires the LO
-    synthesizer to lock and settle.
-
-    With in-band retuning, you fix the upconverter center frequency yourself. Frequencies that
-    fall inside the passband around it are then reached by shifting the signal digitally,
-    without moving the LO, which is much faster. Writing upconverter_center_frequency enables
-    in-band retuning on devices such as the PXIe-5644/5645/5646, PXIe-5672/5673/5673E, and
-    PXIe-5820/5840/5841. The sweep uses on-the-fly (OTF) reconfiguration, as in
-    nirfsg_cw_frequency_sweep_otf.py: properties are written while the device is generating.
-    While generating, a new upconverter center frequency takes effect only when a dynamic
-    property, such as frequency, is set next.
-
-    This example sweeps upward. It places the upconverter center frequency so that the
-    passband starts at the first point. When the next point falls outside the usable part of
-    the passband, it moves the upconverter center frequency forward by one passband.
-
-Steps:
-    1. Configure CW mode, the start frequency, and the power level, and read the instantaneous
-       bandwidth.
-    2. Set the first upconverter center frequency and start the generation.
-    3. For each point: move the upconverter center frequency if needed, write the frequency,
-       and wait for the output to settle.
-'''
+'''Performs a fast forward frequency sweep using in-band retuning.'''
 
 import argparse
 import datetime
@@ -60,8 +29,7 @@ def example(resource_name, options, start_frequency, stop_frequency, frequency_s
         with session.initiate():
             for frequency in frequencies:
                 if abs(frequency - upconverter_center_frequency) > half_span:
-                    # Out of the current passband: move the LO forward. The new value takes
-                    # effect when the frequency is written below.
+                    # Move the passband forward when the next point falls outside it.
                     upconverter_center_frequency = frequency + half_span
                     session.upconverter_center_frequency = upconverter_center_frequency
                     lo_retunes += 1

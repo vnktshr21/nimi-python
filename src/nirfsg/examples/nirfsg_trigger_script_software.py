@@ -1,31 +1,4 @@
-'''Generates one burst each time the program sends a software Script Trigger.
-
-Python counterpart of the NI-RFSG .NET "Triggers/ScriptTrigger-SoftwareSource" and
-"Scripts/FiniteGeneration-Re-Triggered" examples. Based on the "Script Trigger Details" and
-"Software Edge" topics of the NI-RFSG user manual.
-
-Background:
-    A Script Trigger is a general-purpose trigger whose meaning is defined by the script that
-    tests it. There are four, scriptTrigger0 to scriptTrigger3, configured through the
-    script_triggers[] repeated capability. configure_software_script_trigger() sets the type to
-    SOFTWARE, and send_software_edge_trigger(SoftwareTriggerType.SCRIPT,
-    TriggerIdentifier.SCRIPT_TRIGGER<N>) sends it.
-
-    This example produces a retriggerable finite generation: the script waits for
-    scriptTrigger0, generates one burst, and waits again. The burst ends with zero samples,
-    so the output is silent while the script waits.
-
-        repeat forever
-            clear scriptTrigger0
-            wait until scriptTrigger0
-            generate burst
-        end repeat
-
-Steps:
-    1. Configure the RF settings, SCRIPT mode, PEAK power, I/Q rate, and signal bandwidth.
-    2. Configure scriptTrigger0 as a software trigger, and write the burst and the script.
-    3. Initiate and send a software Script Trigger at a fixed interval.
-'''
+'''Generates one burst each time the program sends a software Script Trigger.'''
 
 import argparse
 import nirfsg

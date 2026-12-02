@@ -1,28 +1,4 @@
-'''Stores several scripts on the device, selects the one to run, and lists, reads back, and deletes scripts.
-
-Python counterpart of the script handling in the NI-RFSG .NET "Scripts/SimpleScript" example.
-
-Background:
-    Several scripts can be stored on the device at the same time. Each one is named by the
-    "script <name>" line at its start. The driver provides these methods to manage them:
-      write_script(script)              compiles and stores a script
-      selected_script                   the name of the script that initiate() runs
-      get_all_script_names()            the names of all stored scripts
-      check_if_script_exists(name)      whether a script is stored
-      get_script(name)                  the text of a stored script
-      delete_script(name)               removes a script from the device
-    Storing several scripts and switching selected_script is faster than writing a new script
-    before every generation.
-
-    Simulated devices do not compile scripts, so on a simulated device the lookup methods may
-    report that no script is stored. This example checks for that case.
-
-Steps:
-    1. Configure the RF settings and SCRIPT mode, and write a waveform.
-    2. Write two scripts and list the stored scripts.
-    3. Select each script, read it back, and generate it for a short time.
-    4. Delete one script and list the stored scripts again.
-'''
+'''Stores several scripts on the device, selects the one to run, and lists, reads back, and deletes scripts.'''
 
 import argparse
 import nirfsg
@@ -53,7 +29,7 @@ def example(resource_name, options, frequency, power_level, iq_rate, generation_
         session.iq_rate = iq_rate
         actual_iq_rate = session.iq_rate
 
-        # A tone at one tenth of the I/Q rate, ending with zeros so that "wait" holds a zero sample.
+        # End the tone with zeros for silent gaps in the script.
         number_of_samples = 10000
         tone = np.exp(2j * np.pi * 1000 * np.arange(number_of_samples) / number_of_samples)
         tone[-100:] = 0

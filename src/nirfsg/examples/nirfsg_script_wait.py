@@ -1,26 +1,4 @@
-'''Pauses a script for a fixed number of samples, with the script instruction "wait <samples>".
-
-Based on the "wait" topic of the NI-RFSG user manual.
-
-Background:
-    "wait <N>" pauses the script for N samples before the next instruction. During the wait, the
-    device holds the last generated sample at the output. A finite wait can also emit markers:
-
-        wait 256 marker1(0, 128) marker0(64)
-
-    Waits are useful for gaps of a known length, because they need no device memory: a long
-    off time between pulses does not need a long waveform of zeros. To make the output silent
-    during the wait, end the preceding waveform with a zero sample; otherwise the held sample
-    (a constant I/Q value) appears as an unmodulated carrier.
-
-    This example generates a pulse train: a short tone burst followed by a wait, repeated
-    forever. marker0 marks the start of each pulse and marker1 the start of each off time.
-
-Steps:
-    1. Configure the RF settings, SCRIPT mode, PEAK power, I/Q rate, and signal bandwidth.
-    2. Write the pulse waveform (ending in zeros) and the script.
-    3. Export the markers and generate.
-'''
+'''Inserts fixed-length gaps between scripted RF bursts.'''
 
 import argparse
 import nirfsg
@@ -40,13 +18,12 @@ end script'''
     with nirfsg.Session(resource_name=resource_name, id_query=False, reset_device=False, options=options) as session:
         session.configure_rf(frequency, power_level)
         session.generation_mode = nirfsg.GenerationMode.SCRIPT
-        # power_level is the power during the pulse.
         session.power_level_type = nirfsg.PowerLevelType.PEAK
         session.iq_rate = iq_rate
         actual_iq_rate = session.iq_rate
         session.signal_bandwidth = 0.8 * actual_iq_rate
 
-        # An unmodulated burst whose last 4 samples are zero, so the held sample is zero during the wait.
+        # End the burst with zeros to keep the gap between pulses quiet.
         pulse = np.ones(pulse_samples, dtype=np.complex64)
         pulse[-4:] = 0
         session.write_arb_waveform('pulse', pulse, False)

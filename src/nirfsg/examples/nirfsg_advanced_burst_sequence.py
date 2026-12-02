@@ -1,48 +1,4 @@
-'''Generates a triggered burst sequence that combines waveform attributes, a script, triggers, and events.
-
-This advanced example combines several groups of the NI-RFSG API in one realistic stimulus: a
-packet-like signal in which each packet is a preamble followed by several payload bursts, sent
-each time a trigger arrives. It uses:
-
-  Arb - waveform attributes (per-waveform properties, set through session.waveforms[name]):
-      waveform_signal_bandwidth   occupied bandwidth of each waveform
-      waveform_runtime_scaling    gain, in dB, applied to one waveform when it is generated. Here
-                                  it sets the payload level relative to the preamble without
-                                  changing the data or the power level.
-      set_waveform_burst_start_locations() / set_waveform_burst_stop_locations()
-                                  where the RF burst is within the payload waveform
-      waveform_rf_blanking        blanks the RF output outside those bursts for a better on/off ratio
-      waveform_waveform_size      read back to confirm the stored size
-  Arb - script mode:
-      write_script() and selected_script define the packet structure. The script waits on
-      scriptTrigger0 while generating an idle (all-zeros) waveform, then plays the preamble once
-      and the payload N times, and repeats. Markers placed in the script mark the start of
-      each preamble (marker0) and of each payload burst (marker1).
-  Triggers:
-      Start Trigger    - arms the generation and starts it on a software or digital-edge trigger.
-      scriptTrigger0   - sends one packet per trigger, from software or a digital edge.
-  Events:
-      markers[0..1].exported_marker_event_output_terminal, exported_started_event_output_terminal,
-      and get_terminal_name() route the timing signals to other instruments, such as an
-      analyzer that captures each packet.
-
-The waveforms:
-  preamble - a Zadoff-Chu sequence. It has a constant envelope (0 dB PAPR) and a flat spectrum,
-             which makes it a common synchronization sequence.
-  payload  - random QPSK symbols shaped with a windowed-sinc filter, with zero-valued guard
-             intervals before and after the burst.
-  idle     - all zeros, generated while waiting for the next trigger.
-power_level_type is PEAK, so power_level is the power of the largest sample of the preamble.
-PEAK also suits the all-zeros idle waveform, which has no average power.
-
-Steps:
-    1. Configure the RF settings, SCRIPT mode, PEAK power, and the I/Q rate.
-    2. Build and write the preamble, payload, and idle waveforms.
-    3. Set the per-waveform attributes and print them.
-    4. Write the script.
-    5. Configure the Start Trigger, scriptTrigger0, and the marker and event exports.
-    6. Initiate, send the triggers (for software triggering), and monitor the generation.
-'''
+'''Generates a triggered burst sequence that combines waveform attributes, a script, triggers, and events.'''
 
 import argparse
 import math
@@ -99,7 +55,7 @@ def example(resource_name, options, frequency, power_level, iq_rate, symbol_rate
         # --- Waveforms ---
         samples_per_symbol = max(int(round(actual_iq_rate / symbol_rate)), 2)
         occupied_bandwidth = actual_iq_rate / samples_per_symbol
-        # The session signal bandwidth must cover the widest waveform in the script (the preamble).
+        # Size the bandwidth for the preamble, the wider waveform.
         session.signal_bandwidth = 0.8 * actual_iq_rate
 
         preamble_length = _round_up(max(127, min_waveform_size), waveform_quantum)

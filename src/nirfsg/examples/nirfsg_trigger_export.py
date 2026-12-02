@@ -1,34 +1,4 @@
-'''Exports the Start Trigger and a Script Trigger to terminals, so that other instruments receive the same triggers.
-
-Python counterpart of the NI-RFSG .NET "Triggers/ExportStartTrigger" example. Based on the
-"Signal Routing in NI-RFSG" and "Syntax for Terminal Names" topics of the NI-RFSG user manual.
-
-Background:
-    A trigger received by the generator can be routed to an output terminal, so another
-    instrument (for example an NI-RFSA analyzer) starts or steps at the same moment:
-      exported_start_trigger_output_terminal                  - the Start Trigger
-      script_triggers[N].exported_script_trigger_output_terminal - Script Trigger N
-    Valid terminals include front-panel PFI lines and the PXI trigger lines ('PXI_Trig0' to
-    'PXI_Trig7'). An empty string means the trigger is not exported. A signal exported to a PXI
-    trigger line reaches only the instruments in the same PXI chassis segment, unless a route
-    across segments is reserved.
-
-    Instead of a physical terminal, the other instrument can also use the fully qualified name
-    of the trigger, returned by get_terminal_name() and by the start_trigger_terminal_name and
-    script_trigger_terminal_name properties (for example '/PXI1Slot2/ao/0/StartTrigger'). The
-    driver then chooses the route automatically, which NI recommends whenever possible.
-
-    This example uses software triggers so it can run without external signals: a software Start
-    Trigger starts the generation, and each software Script Trigger toggles between two tones.
-    Both triggers appear on the export terminals.
-
-Steps:
-    1. Configure the RF settings, SCRIPT mode, I/Q rate, and signal bandwidth, and write the
-       waveforms and a toggling script.
-    2. Configure software Start and Script Triggers and export them.
-    3. Print the fully qualified trigger names.
-    4. Initiate, send the Start Trigger, then send Script Triggers at a fixed interval.
-'''
+'''Exports the Start Trigger and a Script Trigger to terminals, so that other instruments receive the same triggers.'''
 
 import argparse
 import nirfsg

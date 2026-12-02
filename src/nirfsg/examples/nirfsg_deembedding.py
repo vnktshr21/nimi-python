@@ -1,42 +1,4 @@
-'''Compensates for the loss of an external network, such as a cable or fixture, with de-embedding.
-
-Background:
-    The signal reaching the device under test (DUT) passes through cables, fixtures, or
-    attenuators that add frequency-dependent loss. De-embedding removes their effect, so
-    that power_level is the power at the DUT reference plane instead of at the RF OUT
-    connector. The external network is described by its 2-port S-parameters
-    (S11, S12, S21, S22) at a list of frequencies:
-      - create_deembedding_sparameter_table_array() creates a table from numpy arrays.
-        frequencies has shape (N,) and sparameter_table has shape (N, 2, 2).
-      - create_deembedding_sparameter_table_s2p_file() creates a table from a Touchstone .s2p
-        file. It is not supported on Linux.
-    The orientation tells the driver which port of the network faces the DUT.
-
-    Between the table frequencies, the S-parameters are interpolated with one of:
-      configure_deembedding_table_interpolation_nearest()  nearest table point
-      configure_deembedding_table_interpolation_linear()   linear, in the selected Format
-      configure_deembedding_table_interpolation_spline()   spline
-
-    De-embedding is configured per port with the ports[] repeated capability. Use '' for
-    single-port devices such as the PXIe-5840/5841/5842:
-      deembedding_selected_table  - the table to apply
-      deembedding_type            - SCALAR de-embeds using the gain term (S21) only. VECTOR
-                                    also uses the reflection terms. Refer to your device
-                                    documentation for the types that it supports.
-    get_deembedding_sparameters() returns the interpolated 2x2 S-parameter matrix at the
-    current frequency, and deembedding_compensation_gain returns the gain that the driver
-    applies.
-
-    This example models a cable whose loss increases with frequency, plus a small reflection
-    at each end.
-
-Steps:
-    1. Build the S-parameter table of the cable with numpy.
-    2. Create the de-embedding table, choose an interpolation method, and select it on the port.
-    3. Configure the RF settings and generate a CW tone. power_level is now the power at the DUT.
-    4. Print the interpolated S-parameters and the compensation gain.
-    5. Delete the table, then all tables.
-'''
+'''Compensates for the loss of an external network, such as a cable or fixture, with de-embedding.'''
 
 import argparse
 import nirfsg
@@ -67,7 +29,6 @@ def example(resource_name, options, frequency, power_level, loss_db_at_1ghz, int
 
     with nirfsg.Session(resource_name=resource_name, id_query=False, reset_device=False, options=options) as session:
         if s2p_file_path:
-            # Load the network from a Touchstone file. This is not supported on Linux.
             session.create_deembedding_sparameter_table_s2p_file(port, table_name, s2p_file_path, nirfsg.SparameterOrientation.PORT2_TOWARDS_DUT)
         else:
             frequencies = np.linspace(500e6, 6e9, 12)
@@ -103,10 +64,8 @@ def example(resource_name, options, frequency, power_level, loss_db_at_1ghz, int
                 session.check_generation_status()
                 time.sleep(0.1)
 
-        # Deselect the table before deleting it.
         session.ports[port].deembedding_selected_table = ''
         session.delete_deembedding_table(port, table_name)
-        # delete_all_deembedding_tables() removes the tables of every port.
         session.delete_all_deembedding_tables()
 
 
@@ -118,7 +77,7 @@ def _main(argsv):
     parser.add_argument('-l', '--loss-db-at-1ghz', default=1.5, type=float, help='Loss of the modeled cable, in dB, at 1 GHz.')
     parser.add_argument('-i', '--interpolation', default='LINEAR', choices=INTERPOLATIONS, type=str.upper, help='Interpolation between the table frequencies.')
     parser.add_argument('-dt', '--deembedding-type', default='SCALAR', choices=nirfsg.DeembeddingType.__members__.keys(), type=str.upper, help='De-embedding type.')
-    parser.add_argument('-s2p', '--s2p-file-path', default='', help='Optional Touchstone .s2p file to use instead of the modeled cable. Not supported on Linux.')
+    parser.add_argument('-s2p', '--s2p-file-path', default='', help='Optional Touchstone .s2p file to use instead of the modeled cable.')
     parser.add_argument('-t', '--generation-time', default=10.0, type=float, help='Time, in seconds, to generate the signal.')
     parser.add_argument('-op', '--option-string', default='', type=str, help='Option string for the session.')
     args = parser.parse_args(argsv)

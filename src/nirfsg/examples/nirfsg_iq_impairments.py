@@ -1,29 +1,4 @@
-'''Adds I/Q impairments (DC offsets, gain imbalance, and skew) to a generated signal.
-
-Python counterpart of the I/Q impairment settings in the NI-RFSG .NET "Utilities/ExternalAWG(5611)" example.
-
-Background:
-    A real I/Q modulator has imperfections that a receiver must tolerate. NI-RFSG can add
-    controlled impairments to the generated signal, for example to test how robust a
-    receiver's I/Q correction is. They take effect only when iq_impairment_enabled is True:
-      iq_i_offset, iq_q_offset - DC offsets on I and Q, which appear as carrier leakage (a tone
-                                 at the carrier frequency). Their units are set by
-                                 iq_offset_units (PERCENT of the peak level, or VOLTS).
-      iq_gain_imbalance        - gain of I relative to Q, in dB (-6 dB to 6 dB). Creates an
-                                 image of the signal mirrored around the carrier.
-      iq_skew                  - deviation from 90 degrees between I and Q (-30 to 30 degrees).
-                                 Also creates an image.
-
-    This example generates a single tone above the carrier. With the impairments enabled, a
-    spectrum analyzer shows the tone, an image at the mirrored frequency below the carrier, and
-    carrier leakage at the carrier frequency.
-
-Steps:
-    1. Configure the RF settings, ARB mode, I/Q rate, and signal bandwidth, and write a
-       tone at a frequency offset.
-    2. Enable the I/Q impairments and set the offsets, gain imbalance, and skew.
-    3. Generate the impaired signal.
-'''
+'''Adds I/Q impairments (DC offsets, gain imbalance, and skew) to a generated signal.'''
 
 import argparse
 import nirfsg
@@ -46,7 +21,6 @@ def example(resource_name, options, frequency, power_level, iq_rate, tone_offset
         session.signal_bandwidth = 2 * abs(tone_offset)
         session.write_arb_waveform('tone', waveform, False)
 
-        # The impairment properties are ignored unless iq_impairment_enabled is True.
         session.iq_impairment_enabled = True
         session.iq_offset_units = nirfsg.OffsetUnits.PERCENT
         session.iq_i_offset = i_offset

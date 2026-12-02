@@ -1,26 +1,4 @@
-'''Sweeps the power level of a continuous wave (CW) tone by stopping, reconfiguring, and restarting the generation at each point.
-
-Python counterpart of the NI-RFSG .NET "Sweeps/PowerSweep" example.
-
-Background:
-    The regular way to change a setting is to make the change in the Configuration state: abort
-    the generation, set the new value, and initiate again. initiate() applies the new
-    configuration and waits for the output to settle before it returns. This works on every
-    device, including devices that cannot change power_level while generating (for example
-    the PXIe-5820). Each point takes longer than with on-the-fly (OTF) reconfiguration, and
-    the output is off briefly between points. For the OTF version of this sweep, refer to
-    nirfsg_cw_power_sweep_otf.py.
-
-    Before sweeping, the example calls get_max_settable_power(), which returns the highest
-    power level the device can generate at the current frequency and configuration. Points
-    above that limit are clipped, so the sweep does not fail partway through.
-
-Steps:
-    1. Open a session, select CW mode, and configure the frequency and the start power level.
-    2. Query the maximum settable power and clip the sweep points to it.
-    3. For each power point: set power_level, start the generation, check its status, dwell
-       for the requested time, and abort.
-'''
+'''Sweeps the power level of a continuous wave (CW) tone by stopping, reconfiguring, and restarting the generation at each point.'''
 
 import argparse
 import nirfsg
@@ -43,10 +21,7 @@ def example(resource_name, options, frequency, start_power_level, stop_power_lev
             power_levels = np.minimum(power_levels, max_power_level)
 
         for point, power_level in enumerate(power_levels):
-            # Configuration state: the new value is applied by the next initiate().
             session.power_level = power_level
-            # initiate() applies the configuration and waits for the output to settle.
-            # Leaving the "with" block aborts the generation before the next point.
             with session.initiate():
                 session.check_generation_status()
                 print(f'Point {point + 1}/{number_of_points}: generating {session.power_level:.2f} dBm at {frequency / 1e6} MHz')
